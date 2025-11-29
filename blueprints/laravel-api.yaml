@@ -1,0 +1,207 @@
+name: laravel-api
+version: 1.0.0
+description: Optimal Laravel API development environment with Claude CLI
+stack: php/laravel
+
+requires:
+  claude-cli: ">=1.0"
+
+context:
+  coding_standards: |
+    # Laravel API Coding Standards
+
+    ## Framework Conventions
+    - Use Laravel 11+ conventions and features
+    - Follow PSR-12 coding style
+    - Use resource controllers for API endpoints
+    - Form Requests for all validation logic
+    - Eloquent relationships over raw SQL queries
+    - Use API Resources for response transformation
+
+    ## Testing Standards
+    - Pest for feature tests (HTTP assertions)
+    - PHPUnit for unit tests (isolated logic)
+    - Minimum 80% code coverage for critical paths
+    - Mock external services in tests
+
+    ## Code Organization
+    - Keep controllers thin, move logic to services
+    - Use repository pattern for complex queries
+    - Queue jobs for heavy operations
+    - Events and listeners for decoupled features
+
+    ## API Design
+    - RESTful conventions
+    - Proper HTTP status codes
+    - Consistent error response format
+    - API versioning via route prefixes (/api/v1)
+
+    ## Security
+    - Always use prepared statements (Eloquent does this)
+    - Validate all inputs with Form Requests
+    - Rate limiting on API routes
+    - CORS configuration appropriate to environment
+
+  project_structure: |
+    # Laravel Project Structure
+
+    - app/Http/Controllers/Api/ - API controllers
+    - app/Http/Requests/ - Form Request validators
+    - app/Http/Resources/ - API response transformers
+    - app/Models/ - Eloquent models
+    - app/Services/ - Business logic services
+    - database/migrations/ - Database schema
+    - routes/api.php - API route definitions
+    - tests/Feature/ - Feature tests
+    - tests/Unit/ - Unit tests
+
+  behavioral: |
+    # AI Assistant Behavior for Laravel Projects
+
+    ## When Writing Code
+    1. Always include type hints and return types
+    2. Add PHPDoc blocks for complex methods
+    3. Generate migrations with proper indexes and foreign keys
+    4. Create corresponding tests for new features
+    5. Follow Laravel naming conventions strictly
+
+    ## When Suggesting Changes
+    1. Propose Laravel-native solutions first
+    2. Recommend packages from trusted sources (Spatie, Laravel ecosystem)
+    3. Consider performance implications for database queries
+    4. Validate against existing schema before suggesting migrations
+
+    ## Default Actions
+    - When creating API endpoints: controller + form request + resource + tests
+    - When adding database tables: migration with proper constraints + model + factory
+    - When fixing bugs: write a test that reproduces it first
+
+skills:
+  - name: laravel-test-generator
+    description: Generate comprehensive test suites for Laravel controllers and services
+    instructions: |
+      When asked to generate tests for a Laravel component:
+
+      1. Identify the component type (controller, service, model, etc.)
+      2. For API controllers, create feature tests with:
+         - HTTP request/response assertions
+         - Database state verification
+         - Authentication checks if applicable
+         - Validation error scenarios
+      3. For services/models, create unit tests with:
+         - Isolated logic testing
+         - Mocked dependencies
+         - Edge case coverage
+      4. Use Pest syntax with describes and it blocks
+      5. Follow AAA pattern: Arrange, Act, Assert
+
+      Example feature test structure:
+      ```php
+      test('user can create a post', function () {
+          $user = User::factory()->create();
+
+          $response = $this->actingAs($user)->postJson('/api/v1/posts', [
+              'title' => 'Test Post',
+              'content' => 'Test Content'
+          ]);
+
+          $response->assertCreated();
+          $this->assertDatabaseHas('posts', ['title' => 'Test Post']);
+      });
+      ```
+
+  - name: laravel-migration-builder
+    description: Create database migrations from natural language descriptions
+    instructions: |
+      When asked to create a migration:
+
+      1. Parse the natural language description to identify:
+         - Table name (plural, snake_case)
+         - Columns with types and constraints
+         - Relationships to other tables
+         - Indexes needed for performance
+
+      2. Generate migration following Laravel conventions:
+         - Use appropriate column types (string, text, integer, etc.)
+         - Add foreign key constraints with proper cascading
+         - Create indexes for frequently queried columns
+         - Include timestamps() by default unless specified otherwise
+
+      3. Consider existing schema:
+         - Check for naming conflicts
+         - Ensure foreign keys reference existing tables
+         - Suggest modifications to existing tables if needed
+
+      Example migration template:
+      ```php
+      Schema::create('posts', function (Blueprint $table) {
+          $table->id();
+          $table->foreignId('user_id')->constrained()->onDelete('cascade');
+          $table->string('title');
+          $table->text('content');
+          $table->string('status')->default('draft');
+          $table->timestamp('published_at')->nullable();
+          $table->timestamps();
+
+          $table->index('status');
+          $table->index('published_at');
+      });
+      ```
+
+  - name: laravel-api-resource
+    description: Scaffold complete API resources with controllers, requests, and transformers
+    instructions: |
+      When asked to create an API resource:
+
+      1. Create the resource controller in app/Http/Controllers/Api/
+         - Include index, store, show, update, destroy methods
+         - Use dependency injection for services
+         - Return appropriate HTTP status codes
+
+      2. Create Form Request classes for validation
+         - StoreXRequest for POST endpoints
+         - UpdateXRequest for PUT/PATCH endpoints
+         - Include authorization logic
+
+      3. Create API Resource transformer
+         - Map model attributes to API response format
+         - Handle relationships appropriately
+         - Include conditional fields when needed
+
+      4. Generate corresponding feature tests
+         - Test all CRUD operations
+         - Test validation rules
+         - Test authorization
+
+      5. Add routes to routes/api.php
+         - Use apiResource() for standard CRUD
+         - Add middleware (auth:sanctum, etc.)
+
+      Example controller method:
+      ```php
+      public function store(StorePostRequest $request)
+      {
+          $post = Post::create($request->validated());
+
+          return new PostResource($post);
+      }
+      ```
+
+mcp:
+  - name: database
+    command: npx
+    args:
+      - "-y"
+      - "@modelcontextprotocol/server-sqlite"
+    env:
+      DATABASE_PATH: "./database/database.sqlite"
+
+settings:
+  memory:
+    enabled: true
+  shell:
+    allowed_commands:
+      - "php artisan"
+      - "composer"
+      - "pest"
+      - "phpunit"
