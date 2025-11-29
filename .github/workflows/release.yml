@@ -1,0 +1,101 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    name: Build and Release
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v4
+        with:
+          go-version: '1.21'
+
+      - name: Get version from tag
+        id: get_version
+        run: echo "VERSION=${GITHUB_REF#refs/tags/}" >> $GITHUB_OUTPUT
+
+      - name: Build binaries
+        run: |
+          # Create dist directory
+          mkdir -p dist
+
+          # Build for macOS (Intel)
+          GOOS=darwin GOARCH=amd64 go build -o dist/devflow-darwin-amd64 -ldflags="-s -w" .
+
+          # Build for macOS (Apple Silicon)
+          GOOS=darwin GOARCH=arm64 go build -o dist/devflow-darwin-arm64 -ldflags="-s -w" .
+
+          # Build for Linux (amd64)
+          GOOS=linux GOARCH=amd64 go build -o dist/devflow-linux-amd64 -ldflags="-s -w" .
+
+          # Build for Linux (arm64)
+          GOOS=linux GOARCH=arm64 go build -o dist/devflow-linux-arm64 -ldflags="-s -w" .
+
+          # Make all binaries executable
+          chmod +x dist/*
+
+      - name: Create checksums
+        run: |
+          cd dist
+          sha256sum * > checksums.txt
+          cat checksums.txt
+
+      - name: Create Release
+        uses: softprops/action-gh-release@v1
+        with:
+          files: |
+            dist/devflow-darwin-amd64
+            dist/devflow-darwin-arm64
+            dist/devflow-linux-amd64
+            dist/devflow-linux-arm64
+            dist/checksums.txt
+          body: |
+            ## DevFlow CLI ${{ steps.get_version.outputs.VERSION }}
+
+            ### Installation
+
+            **macOS (Intel):**
+            ```bash
+            curl -L https://github.com/${{ github.repository }}/releases/download/${{ steps.get_version.outputs.VERSION }}/devflow-darwin-amd64 -o devflow
+            chmod +x devflow
+            sudo mv devflow /usr/local/bin/
+            ```
+
+            **macOS (Apple Silicon):**
+            ```bash
+            curl -L https://github.com/${{ github.repository }}/releases/download/${{ steps.get_version.outputs.VERSION }}/devflow-darwin-arm64 -o devflow
+            chmod +x devflow
+            sudo mv devflow /usr/local/bin/
+            ```
+
+            **Linux (amd64):**
+            ```bash
+            curl -L https://github.com/${{ github.repository }}/releases/download/${{ steps.get_version.outputs.VERSION }}/devflow-linux-amd64 -o devflow
+            chmod +x devflow
+            sudo mv devflow /usr/local/bin/
+            ```
+
+            **Or use the install script:**
+            ```bash
+            curl -fsSL https://raw.githubusercontent.com/${{ github.repository }}/main/install.sh | sh
+            ```
+
+            ### What's Changed
+            See [CHANGELOG.md](https://github.com/${{ github.repository }}/blob/main/CHANGELOG.md) for details.
+
+          draft: false
+          prerelease: false
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
