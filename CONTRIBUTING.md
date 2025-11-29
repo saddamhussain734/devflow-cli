@@ -98,7 +98,7 @@ Use clear, descriptive commit messages:
 
 ```bash
 # Clone your fork
-git clone https://github.com/YOUR_USERNAME/devflow-cli.git
+git clone https://github.com/saddamhussain734/devflow-cli.git
 cd devflow-cli
 
 # Install dependencies

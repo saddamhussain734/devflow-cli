@@ -39,4 +39,4 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - YAML v3 for blueprint parsing
 - Modular architecture with separate packages for blueprint, config, writer, types
 
-[0.1.0]: https://github.com/YOUR_USERNAME/devflow-cli/releases/tag/v0.1.0
+[0.1.0]: https://github.com/saddamhussain734/devflow-cli/releases/tag/v0.1.0

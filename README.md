@@ -6,8 +6,8 @@ DevFlow automates the setup of optimal AI development environments through inten
 
 Transform hours of AI tool configuration into a single command.
 
-[![License](https://img.shields.io/github/license/YOUR_USERNAME/devflow-cli)](LICENSE)
-[![Go Version](https://img.shields.io/github/go-mod/go-version/YOUR_USERNAME/devflow-cli)](go.mod)
+[![License](https://img.shields.io/github/license/saddamhussain734/devflow-cli)](LICENSE)
+[![Go Version](https://img.shields.io/github/go-mod/go-version/saddamhussain734/devflow-cli)](go.mod)
 
 ## The Problem
 
@@ -29,7 +29,7 @@ Powerful AI coding assistants (Claude CLI, Cursor, Copilot) require complex setu
 
 ```bash
 # macOS/Linux (coming soon)
-curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/devflow-cli/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/saddamhussain734/devflow-cli/main/install.sh | sh
 ```
 
 Or [build from source](docs/guides/quickstart.md#installation).
@@ -105,7 +105,7 @@ devflow contribute
 - ⏳ **Python/Django** - Coming soon
 - ⏳ **Ruby on Rails** - Coming soon
 
-Want a blueprint for your stack? [Open an issue](https://github.com/YOUR_USERNAME/devflow-cli/issues)!
+Want a blueprint for your stack? [Open an issue](https://github.com/saddamhussain734/devflow-cli/issues)!
 
 ## Contributing
 
@@ -143,8 +143,8 @@ MIT License - see [LICENSE](LICENSE) for details.
 
 ## Support & Community
 
-- **[Issues](https://github.com/YOUR_USERNAME/devflow-cli/issues)** - Bug reports and feature requests
-- **[Discussions](https://github.com/YOUR_USERNAME/devflow-cli/discussions)** - Questions and ideas
+- **[Issues](https://github.com/saddamhussain734/devflow-cli/issues)** - Bug reports and feature requests
+- **[Discussions](https://github.com/saddamhussain734/devflow-cli/discussions)** - Questions and ideas
 - **[Documentation](docs/)** - Guides and references
 
 ## Acknowledgments

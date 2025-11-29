@@ -28,8 +28,8 @@ If you created the repo via web interface, run these commands:
 ```bash
 cd /Users/saddamhussain/Data/Projects/claude/devflow-cli
 
-# Add remote (replace YOUR_USERNAME with your GitHub username)
-git remote add origin https://github.com/YOUR_USERNAME/devflow-cli.git
+# Add remote (replace saddamhussain734 with your GitHub username)
+git remote add origin https://github.com/saddamhussain734/devflow-cli.git
 
 # Verify remote
 git remote -v
@@ -43,15 +43,15 @@ git push -u origin main
 ### Update install.sh with your username
 
 ```bash
-# Edit install.sh and replace YOUR_USERNAME with your actual GitHub username
-# Line 9: REPO="YOUR_USERNAME/devflow-cli"
+# Edit install.sh and replace saddamhussain734 with your actual GitHub username
+# Line 9: REPO="saddamhussain734/devflow-cli"
 ```
 
 ### Update CHANGELOG.md
 
 ```bash
-# Edit CHANGELOG.md and replace YOUR_USERNAME with your actual GitHub username
-# Bottom line: [0.1.0]: https://github.com/YOUR_USERNAME/devflow-cli/releases/tag/v0.1.0
+# Edit CHANGELOG.md and replace saddamhussain734 with your actual GitHub username
+# Bottom line: [0.1.0]: https://github.com/saddamhussain734/devflow-cli/releases/tag/v0.1.0
 ```
 
 ### Commit these changes
@@ -64,7 +64,7 @@ git push
 
 ## Step 4: Configure Repository Settings on GitHub
 
-1. Go to your repository: `https://github.com/YOUR_USERNAME/devflow-cli`
+1. Go to your repository: `https://github.com/saddamhussain734/devflow-cli`
 2. Click **Settings** tab
 3. Under **General**:
    - Add topics: `ai`, `developer-tools`, `cli`, `laravel`, `claude`, `automation`, `devtools`
@@ -120,10 +120,10 @@ The GitHub Actions workflow will automatically:
 
 ### Monitor the build
 
-1. Go to: `https://github.com/YOUR_USERNAME/devflow-cli/actions`
+1. Go to: `https://github.com/saddamhussain734/devflow-cli/actions`
 2. You should see a workflow running for tag `v0.1.0`
 3. Click on it to watch the progress
-4. When it's done, go to: `https://github.com/YOUR_USERNAME/devflow-cli/releases`
+4. When it's done, go to: `https://github.com/saddamhussain734/devflow-cli/releases`
 5. You should see release `v0.1.0` with 5 files attached
 
 ## Step 6: Test the Installation
@@ -133,10 +133,10 @@ Once the release is published, test the install script:
 ```bash
 # Test in a clean environment
 cd ~
-curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/devflow-cli/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/saddamhussain734/devflow-cli/main/install.sh | sh
 
 # Or manually download
-curl -L https://github.com/YOUR_USERNAME/devflow-cli/releases/download/v0.1.0/devflow-darwin-amd64 -o devflow
+curl -L https://github.com/saddamhussain734/devflow-cli/releases/download/v0.1.0/devflow-darwin-amd64 -o devflow
 chmod +x devflow
 ./devflow --version
 ```
@@ -148,9 +148,9 @@ Add badges to your README.md for a more professional look:
 ```markdown
 # DevFlow CLI
 
-[![Release](https://img.shields.io/github/v/release/YOUR_USERNAME/devflow-cli)](https://github.com/YOUR_USERNAME/devflow-cli/releases)
-[![License](https://img.shields.io/github/license/YOUR_USERNAME/devflow-cli)](LICENSE)
-[![Go Version](https://img.shields.io/github/go-mod/go-version/YOUR_USERNAME/devflow-cli)](go.mod)
+[![Release](https://img.shields.io/github/v/release/saddamhussain734/devflow-cli)](https://github.com/saddamhussain734/devflow-cli/releases)
+[![License](https://img.shields.io/github/license/saddamhussain734/devflow-cli)](LICENSE)
+[![Go Version](https://img.shields.io/github/go-mod/go-version/saddamhussain734/devflow-cli)](go.mod)
 ```
 
 ## Step 8: Set Up Issue Templates (Optional)
@@ -233,9 +233,9 @@ Before announcing your release, verify:
 ## Support
 
 If you encounter issues:
-1. Check existing issues: `https://github.com/YOUR_USERNAME/devflow-cli/issues`
+1. Check existing issues: `https://github.com/saddamhussain734/devflow-cli/issues`
 2. Create a new issue with details
-3. Join discussions: `https://github.com/YOUR_USERNAME/devflow-cli/discussions`
+3. Join discussions: `https://github.com/saddamhussain734/devflow-cli/discussions`
 
 ---
 

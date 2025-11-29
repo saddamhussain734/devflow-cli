@@ -2,9 +2,9 @@
 set -e
 
 # DevFlow CLI Installation Script
-# Usage: curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/devflow-cli/main/install.sh | sh
+# Usage: curl -fsSL https://raw.githubusercontent.com/saddamhussain734/devflow-cli/main/install.sh | sh
 
-REPO="YOUR_USERNAME/devflow-cli"
+REPO="saddamhussain734/devflow-cli"
 VERSION="${DEVFLOW_VERSION:-latest}"
 INSTALL_DIR="${DEVFLOW_INSTALL_DIR:-/usr/local/bin}"
 

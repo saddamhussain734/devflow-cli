@@ -48,9 +48,9 @@ Welcome to the DevFlow CLI documentation! This directory contains all the guides
 - [LICENSE](../LICENSE) - MIT License
 
 ### External Resources
-- [GitHub Repository](https://github.com/YOUR_USERNAME/devflow-cli)
-- [Issue Tracker](https://github.com/YOUR_USERNAME/devflow-cli/issues)
-- [Discussions](https://github.com/YOUR_USERNAME/devflow-cli/discussions)
+- [GitHub Repository](https://github.com/saddamhussain734/devflow-cli)
+- [Issue Tracker](https://github.com/saddamhussain734/devflow-cli/issues)
+- [Discussions](https://github.com/saddamhussain734/devflow-cli/discussions)
 
 ## 📝 Documentation Guidelines
 
@@ -113,8 +113,8 @@ Documentation improvements are always welcome!
 
 ## 📖 Need Help?
 
-- **Questions**: Open a [Discussion](https://github.com/YOUR_USERNAME/devflow-cli/discussions)
-- **Bugs in docs**: Open an [Issue](https://github.com/YOUR_USERNAME/devflow-cli/issues)
+- **Questions**: Open a [Discussion](https://github.com/saddamhussain734/devflow-cli/discussions)
+- **Bugs in docs**: Open an [Issue](https://github.com/saddamhussain734/devflow-cli/issues)
 - **Suggestions**: We'd love to hear them!
 
 ---

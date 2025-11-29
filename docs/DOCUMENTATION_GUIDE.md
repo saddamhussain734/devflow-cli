@@ -141,7 +141,7 @@ version: 1.0.0
 
 **External links**:
 ```markdown
-[GitHub](https://github.com/YOUR_USERNAME/devflow-cli)
+[GitHub](https://github.com/saddamhussain734/devflow-cli)
 ```
 
 ## When to Create New Documentation

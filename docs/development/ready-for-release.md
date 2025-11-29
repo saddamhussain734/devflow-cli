@@ -90,7 +90,7 @@ gh repo create devflow-cli --public --description "Open-source AI developer envi
 
 ### 2. Update Repository URLs (2 minutes)
 
-Replace `YOUR_USERNAME` with your GitHub username in these files:
+Replace `saddamhussain734` with your GitHub username in these files:
 - `install.sh` (line 9)
 - `CHANGELOG.md` (bottom)
 - `GITHUB_SETUP.md` (throughout)
@@ -98,9 +98,9 @@ Replace `YOUR_USERNAME` with your GitHub username in these files:
 
 Quick find/replace:
 ```bash
-# Use your favorite editor to replace YOUR_USERNAME
+# Use your favorite editor to replace saddamhussain734
 # Or use sed (backup first!):
-sed -i.bak 's/YOUR_USERNAME/your-actual-username/g' install.sh CHANGELOG.md GITHUB_SETUP.md scripts/prepare-release.sh
+sed -i.bak 's/saddamhussain734/your-actual-username/g' install.sh CHANGELOG.md GITHUB_SETUP.md scripts/prepare-release.sh
 ```
 
 Commit the changes:
@@ -112,8 +112,8 @@ git commit -m "Update repository URLs with GitHub username"
 ### 3. Push to GitHub (1 minute)
 
 ```bash
-# Add remote (replace YOUR_USERNAME)
-git remote add origin https://github.com/YOUR_USERNAME/devflow-cli.git
+# Add remote (replace saddamhussain734)
+git remote add origin https://github.com/saddamhussain734/devflow-cli.git
 
 # Push
 git push -u origin main
@@ -135,7 +135,7 @@ git tag -a v0.1.0 -m "Release v0.1.0 - Initial public release"
 git push origin v0.1.0
 
 # Watch the build
-# Go to: https://github.com/YOUR_USERNAME/devflow-cli/actions
+# Go to: https://github.com/saddamhussain734/devflow-cli/actions
 # Wait 2-3 minutes for GitHub Actions to build binaries
 ```
 
@@ -144,10 +144,10 @@ git push origin v0.1.0
 Once the release is published:
 ```bash
 # Test the install script
-curl -fsSL https://raw.githubusercontent.com/YOUR_USERNAME/devflow-cli/main/install.sh | sh
+curl -fsSL https://raw.githubusercontent.com/saddamhussain734/devflow-cli/main/install.sh | sh
 
 # Or download manually
-curl -L https://github.com/YOUR_USERNAME/devflow-cli/releases/download/v0.1.0/devflow-darwin-amd64 -o devflow
+curl -L https://github.com/saddamhussain734/devflow-cli/releases/download/v0.1.0/devflow-darwin-amd64 -o devflow
 chmod +x devflow
 ./devflow --version
 ```
@@ -177,7 +177,7 @@ Check these pages on GitHub:
 Title: Show HN: DevFlow – Auto-configure AI dev tools for Laravel
 Body: One command to set up Claude/Cursor with optimal context,
 skills, and MCP servers for Laravel projects.
-Link: https://github.com/YOUR_USERNAME/devflow-cli
+Link: https://github.com/saddamhussain734/devflow-cli
 ```
 
 **Day 2-3: Reddit**
