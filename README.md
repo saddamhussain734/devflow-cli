@@ -1,5 +1,8 @@
 # DevFlow CLI
 
+> **⚠️ Project Status: Archived**
+> This project has been archived as [Laravel Boost](https://github.com/laravel/boost) (official Laravel package) now provides similar functionality with additional runtime MCP tools. DevFlow remains available as a reference implementation and portfolio piece demonstrating intelligent framework detection and template-based configuration generation.
+
 **Adaptive AI Developer Environment Manager**
 
 DevFlow intelligently detects your Laravel project stack and generates optimized configurations for your AI coding agents (Claude CLI, Cursor, and more).
@@ -244,21 +247,47 @@ See **[CONTRIBUTING.md](CONTRIBUTING.md)** for details.
 - Custom blueprint support from external repos
 - Additional MCP server configurations
 
-### 🎯 v2.0.0 - Multi-Framework Support
-- Node.js/Express support
-- Python/Django support
-- Ruby on Rails support
-- VS Code extension support
+## Technical Highlights (Portfolio)
+
+This project demonstrates several advanced software engineering practices:
+
+### Architecture & Design
+- **Modular Detection System**: Separate detectors for Laravel, frontend frameworks, testing tools, databases
+- **Template-Based Generation**: YAML blueprints as single source of truth (13 modular templates)
+- **Error-Returning Constructors**: Enforces template usage, prevents silent failures
+- **Separation of Concerns**: Detector → Loader → Generator pipeline
+
+### Code Quality
+- **84% Test Coverage**: Comprehensive test suite with real Laravel project fixtures
+- **Clean Codebase**: Removed all dead code, no unused functions
+- **Type Safety**: Strongly-typed Go with clear interfaces
+- **Documentation**: 623-line CLAUDE.md with full architecture documentation
+
+### Technology Stack
+- **Go 1.21.5**: Modern, performant CLI tool
+- **Cobra**: Professional CLI framework
+- **YAML Templates**: Community-editable blueprints
+- **GitHub Actions**: Automated multi-platform builds (macOS Intel/ARM, Linux AMD64/ARM64)
+
+### Development Process
+- Intelligent environment detection from multiple sources (composer.json, package.json, .env)
+- Adaptive content generation based on detected stack
+- Multi-agent support (Claude CLI + Cursor)
+- Production-ready with automated builds and releases
+
+## Alternative: Laravel Boost
+
+For active Laravel projects, we recommend using [Laravel Boost](https://github.com/laravel/boost):
+```bash
+composer require laravel/boost --dev
+php artisan boost:install
+```
+
+Laravel Boost provides similar detection and configuration generation plus 15+ runtime MCP tools for database queries, Tinker execution, log analysis, and documentation search.
 
 ## License
 
 MIT License - see [LICENSE](LICENSE) for details.
-
-## Support & Community
-
-- **[Issues](https://github.com/saddamhussain734/devflow-cli/issues)** - Bug reports and feature requests
-- **[Discussions](https://github.com/saddamhussain734/devflow-cli/discussions)** - Questions and ideas
-- **[Documentation](docs/)** - Guides and references
 
 ## Acknowledgments
 
@@ -271,4 +300,4 @@ Thanks to:
 
 ---
 
-**Smart configurations for smart developers.**
+**A reference implementation of intelligent framework detection and adaptive configuration generation.**
