@@ -1,0 +1,160 @@
+name: laravel-base
+version: 1.0.0
+description: Base Laravel development environment configuration
+category: backend
+
+# Core Laravel principles that apply to all versions
+principles:
+  - name: "MVC Architecture"
+    description: "Follow Model-View-Controller pattern"
+
+  - name: "Eloquent ORM"
+    description: "Use Eloquent for database operations"
+
+  - name: "Service Container"
+    description: "Leverage dependency injection"
+
+  - name: "RESTful APIs"
+    description: "Follow REST conventions for APIs"
+
+# Common Laravel conventions
+conventions:
+  controllers:
+    - "Keep controllers thin - delegate to services"
+    - "Use resource controllers for RESTful operations"
+    - "Return appropriate HTTP status codes"
+    - "Type hint dependencies in constructor"
+
+  models:
+    - "Define relationships using Eloquent methods"
+    - "Use $fillable or $guarded for mass assignment"
+    - "Create accessors/mutators for data transformation"
+    - "Implement soft deletes where appropriate"
+
+  validation:
+    - "Always use Form Requests for complex validation"
+    - "Create custom validation rules in app/Rules/"
+    - "Validate at the controller level for simple cases"
+
+  routing:
+    - "Group related routes together"
+    - "Use route names for URL generation"
+    - "Apply middleware to route groups"
+    - "Use route model binding when possible"
+
+  database:
+    - "Use migrations for all schema changes"
+    - "Never modify committed migrations"
+    - "Create seeders for test/demo data"
+    - "Use factories for all models"
+    - "Index foreign keys and frequently queried columns"
+
+# Code style standards
+code_style:
+  - "Follow PSR-12 coding standards"
+  - "Use type hints for parameters and return types"
+  - "Prefer named arguments for clarity (PHP 8+)"
+  - "Use strict types: declare(strict_types=1);"
+  - "Write self-documenting code with clear names"
+
+# Security best practices
+security:
+  - "Never commit .env or credentials"
+  - "Use Laravel's built-in CSRF protection"
+  - "Validate and sanitize all user input"
+  - "Use Eloquent/Query Builder (prevents SQL injection)"
+  - "Implement proper authentication and authorization"
+  - "Keep dependencies updated regularly"
+
+# Performance guidelines
+performance:
+  - "Use eager loading to prevent N+1 queries"
+  - "Cache expensive operations"
+  - "Use database indexes appropriately"
+  - "Queue long-running tasks"
+  - "Optimize images and assets"
+  - "Use pagination for large datasets"
+
+# MCP servers (common to all Laravel projects)
+mcp_servers:
+  filesystem:
+    description: "File system operations"
+    command: "npx"
+    args: ["-y", "@modelcontextprotocol/server-filesystem", "."]
+
+  memory:
+    description: "Context retention across sessions"
+    command: "npx"
+    args: ["-y", "@modelcontextprotocol/server-memory"]
+
+# Common skills applicable to all Laravel versions
+skills:
+  - name: "migration-builder"
+    description: "Generate Laravel migrations with proper schema"
+    prompt: |
+      When asked to create a migration:
+      1. Use descriptive migration names (create_users_table, add_email_to_users)
+      2. Include proper column types and modifiers
+      3. Add indexes for foreign keys and frequently queried columns
+      4. Include timestamps() by default
+      5. Add foreign key constraints when appropriate
+      6. Include both up() and down() methods
+
+  - name: "model-generator"
+    description: "Create Eloquent models with relationships"
+    prompt: |
+      When creating models:
+      1. Define $fillable or $guarded properties
+      2. Add relationships (hasMany, belongsTo, belongsToMany)
+      3. Include casts for date/boolean/json columns
+      4. Add accessors/mutators if needed
+      5. Implement SoftDeletes when appropriate
+      6. Add PHPDoc blocks for IDE support
+
+  - name: "api-resource-builder"
+    description: "Generate API resources for data transformation"
+    prompt: |
+      When creating API resources:
+      1. Create in app/Http/Resources/
+      2. Transform model data appropriately
+      3. Include relationships conditionally
+      4. Add meta data when needed
+      5. Create collection resources for lists
+      6. Keep transformation logic in resources, not controllers
+
+# Common slash commands
+commands:
+  - name: "migrate"
+    description: "Create a new migration"
+    template: "Create a Laravel migration for {description}"
+
+  - name: "model"
+    description: "Create a new Eloquent model"
+    template: "Create a Laravel model for {name} with {fields}"
+
+  - name: "controller"
+    description: "Create a new controller"
+    template: "Create a Laravel {type} controller for {resource}"
+
+# Project standards that apply to all projects
+project_standards:
+  code_quality:
+    - "Write self-documenting code with clear variable/function names"
+    - "Add comments only when the logic isn't self-evident"
+    - "Keep functions small and focused on a single responsibility"
+    - "Follow SOLID principles"
+    - "Avoid premature optimization"
+
+  git_workflow:
+    - "Write clear, descriptive commit messages"
+    - "Keep commits atomic and focused"
+    - "Run tests before pushing"
+    - "Use feature branches for new development"
+    - "Review code before merging"
+
+  testing:
+    - "Write tests for all new features"
+    - "Maintain test coverage above 70%"
+    - "Test edge cases and error conditions"
+    - "Use factories and seeders for test data"
+    - "Mock external services in tests"

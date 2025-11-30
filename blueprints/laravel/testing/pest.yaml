@@ -1,0 +1,245 @@
+name: pest-testing
+version: 1.0.0
+description: Pest testing framework guidelines
+framework: pest
+
+# Pest philosophy
+philosophy:
+  - "Elegant and readable test syntax"
+  - "Minimal boilerplate"
+  - "Powerful expectations API"
+  - "Plugin ecosystem"
+
+# Pest conventions
+conventions:
+  test_structure:
+    - "Use it() or test() for test definitions"
+    - "Write descriptive test names"
+    - "Group related tests in the same file"
+    - "Use beforeEach/afterEach for setup/teardown"
+
+  expectations:
+    - "Use expect() for assertions"
+    - "Chain expectations for multiple checks"
+    - "Leverage Pest's fluent expectations"
+    - "Use toBe, toEqual, toBeTrue, etc."
+
+  organization:
+    - "Feature tests in tests/Feature/"
+    - "Unit tests in tests/Unit/"
+    - "Shared setup in tests/Pest.php"
+    - "Custom expectations in tests/Pest/Expectations.php"
+
+# Code examples
+examples:
+  basic_test:
+    description: "Simple Pest test"
+    code: |
+      <?php
+
+      it('creates a new user', function () {
+          $user = User::factory()->create([
+              'name' => 'John Doe',
+              'email' => 'john@example.com',
+          ]);
+
+          expect($user)
+              ->toBeInstanceOf(User::class)
+              ->name->toBe('John Doe')
+              ->email->toBe('john@example.com');
+      });
+
+  feature_test:
+    description: "HTTP feature test"
+    code: |
+      <?php
+
+      use function Pest\Laravel\{get, post, actingAs};
+
+      it('displays the dashboard to authenticated users', function () {
+          $user = User::factory()->create();
+
+          actingAs($user)
+              ->get('/dashboard')
+              ->assertOk()
+              ->assertSee('Dashboard');
+      });
+
+      it('redirects guests to login', function () {
+          get('/dashboard')
+              ->assertRedirect('/login');
+      });
+
+  database_test:
+    description: "Database testing with RefreshDatabase"
+    code: |
+      <?php
+
+      use Illuminate\Foundation\Testing\RefreshDatabase;
+
+      uses(RefreshDatabase::class);
+
+      it('stores a new post in database', function () {
+          $user = User::factory()->create();
+
+          actingAs($user)
+              ->post('/posts', [
+                  'title' => 'My First Post',
+                  'content' => 'Post content',
+              ])
+              ->assertRedirect('/posts');
+
+          expect(Post::count())->toBe(1);
+
+          $post = Post::first();
+          expect($post)
+              ->title->toBe('My First Post')
+              ->content->toBe('Post content')
+              ->user_id->toBe($user->id);
+      });
+
+  dataset_test:
+    description: "Using datasets for parameterized tests"
+    code: |
+      <?php
+
+      it('validates email format', function (string $email, bool $valid) {
+          $validator = Validator::make(
+              ['email' => $email],
+              ['email' => 'required|email']
+          );
+
+          expect($validator->passes())->toBe($valid);
+      })->with([
+          ['user@example.com', true],
+          ['user@example', false],
+          ['invalid.email', false],
+          ['user+tag@example.com', true],
+      ]);
+
+  higher_order_tests:
+    description: "Higher order testing"
+    code: |
+      <?php
+
+      it('has users')
+          ->expect(fn () => User::all())
+          ->toHaveCount(3)
+          ->each->toBeInstanceOf(User::class);
+
+      it('has required fields')
+          ->expect(fn () => User::factory()->create())
+          ->name->not->toBeEmpty()
+          ->email->not->toBeEmpty();
+
+# Pest configuration
+configuration:
+  pest_php:
+    description: "Configure Pest in tests/Pest.php"
+    code: |
+      <?php
+
+      use Illuminate\Foundation\Testing\RefreshDatabase;
+
+      /*
+      |--------------------------------------------------------------------------
+      | Test Case
+      |--------------------------------------------------------------------------
+      */
+
+      uses(Tests\TestCase::class)->in('Feature');
+
+      /*
+      |--------------------------------------------------------------------------
+      | Traits
+      |--------------------------------------------------------------------------
+      */
+
+      uses(RefreshDatabase::class)->in('Feature');
+
+      /*
+      |--------------------------------------------------------------------------
+      | Expectations
+      |--------------------------------------------------------------------------
+      */
+
+      expect()->extend('toBeOne', function () {
+          return $this->toBe(1);
+      });
+
+      /*
+      |--------------------------------------------------------------------------
+      | Functions
+      |--------------------------------------------------------------------------
+      */
+
+      function createUser(array $attributes = []): User
+      {
+          return User::factory()->create($attributes);
+      }
+
+# Skills for Pest testing
+skills:
+  - name: "pest-test-generator"
+    description: "Generate Pest tests for Laravel features"
+    prompt: |
+      When creating Pest tests:
+      1. Use it() with descriptive test names
+      2. Use expect() for assertions
+      3. Chain expectations when checking multiple properties
+      4. Use actingAs() for authenticated requests
+      5. Add RefreshDatabase trait for database tests
+      6. Use factories for test data
+      7. Test both success and failure cases
+
+  - name: "pest-dataset-generator"
+    description: "Create parameterized tests with datasets"
+    prompt: |
+      When creating tests with datasets:
+      1. Use ->with() to define dataset
+      2. Pass dataset values as test parameters
+      3. Use descriptive array keys for named datasets
+      4. Test edge cases with datasets
+      5. Keep datasets readable and maintainable
+
+# Common Pest helpers
+helpers:
+  - "actingAs($user) - Authenticate as user"
+  - "get($uri) - Make GET request"
+  - "post($uri, $data) - Make POST request"
+  - "put($uri, $data) - Make PUT request"
+  - "delete($uri) - Make DELETE request"
+  - "assertOk() - Assert 200 status"
+  - "assertRedirect($uri) - Assert redirect"
+  - "assertSee($text) - Assert text in response"
+
+# Common expectations
+expectations:
+  - "toBe($value) - Exact equality"
+  - "toEqual($value) - Loose equality"
+  - "toBeTrue() - Assert true"
+  - "toBeFalse() - Assert false"
+  - "toBeNull() - Assert null"
+  - "toBeEmpty() - Assert empty"
+  - "toHaveCount($count) - Assert count"
+  - "toBeInstanceOf($class) - Assert instance"
+  - "toContain($value) - Assert contains"
+
+# Running Pest tests
+commands:
+  run_all: "vendor/bin/pest"
+  run_file: "vendor/bin/pest tests/Feature/UserTest.php"
+  run_filter: "vendor/bin/pest --filter=user"
+  parallel: "vendor/bin/pest --parallel"
+  coverage: "vendor/bin/pest --coverage"
+
+# Recommended Pest plugins
+recommended_packages:
+  - name: "pestphp/pest-plugin-laravel"
+    description: "Laravel-specific Pest helpers"
+
+  - name: "pestphp/pest-plugin-livewire"
+    description: "Livewire testing helpers"
+
+  - name: "pestphp/pest-plugin-faker"
+    description: "Faker integration for Pest"

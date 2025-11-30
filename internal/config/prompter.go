@@ -78,3 +78,8 @@ func (p *Prompter) Confirm(question string, defaultYes bool) bool {
 
 	return answer == "y" || answer == "yes"
 }
+
+// Input prompts the user for text input with a default value
+func (p *Prompter) Input(question string, defaultValue string) string {
+	return p.Ask(question, defaultValue)
+}

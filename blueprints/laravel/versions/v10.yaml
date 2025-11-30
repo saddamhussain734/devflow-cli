@@ -1,0 +1,56 @@
+name: laravel-v10
+version: 1.0.0
+description: Laravel 10 specific features and conventions
+laravel_version: 10
+
+# Laravel 10 specific features
+features:
+  - "Native type declarations in skeleton code"
+  - "Predis replaced with phpredis"
+  - "Improved validation rules"
+  - "Process abstraction layer"
+  - "New testing methods"
+
+# Version-specific conventions
+conventions:
+  - "Use the new Process facade for system commands"
+  - "Leverage improved validation rules (Password::defaults())"
+  - "Use native type declarations throughout"
+  - "Utilize Illuminate\Process for external processes"
+
+# Laravel 10 specific code examples
+examples:
+  process:
+    description: "Using the Process facade"
+    code: |
+      use Illuminate\Support\Facades\Process;
+
+      $result = Process::run('ls -la');
+
+      if ($result->successful()) {
+          echo $result->output();
+      }
+
+  validation:
+    description: "Password validation with defaults"
+    code: |
+      use Illuminate\Validation\Rules\Password;
+
+      'password' => ['required', Password::defaults()],
+
+# Testing improvements in Laravel 10
+testing:
+  - "Use assertModelMissing() for soft deletes"
+  - "Leverage expectsOutput() for console testing"
+  - "Use freezeTime() for time-based testing"
+
+# Recommended packages for Laravel 10
+recommended_packages:
+  - name: "laravel/sanctum"
+    description: "API token authentication"
+
+  - name: "laravel/horizon"
+    description: "Queue monitoring dashboard"
+
+  - name: "spatie/laravel-query-builder"
+    description: "Eloquent query builder from URL parameters"

@@ -1,0 +1,220 @@
+name: laravel-v7
+version: 1.0.0
+description: Laravel 7 specific features and conventions
+category: version
+framework: laravel
+
+# Laravel 7 introduced features
+features:
+  - "Laravel Sanctum for API token authentication"
+  - "HTTP Client based on Guzzle"
+  - "Route caching improvements"
+  - "Custom Eloquent casts"
+  - "Blade component tags"
+  - "Fluent string operations"
+  - "CORS support by default"
+
+# Laravel 7 specific conventions
+conventions:
+  routing:
+    - "Use Route::middleware() for applying middleware to groups"
+    - "Leverage route model binding with Route::bind()"
+    - "Use route caching for production: php artisan route:cache"
+
+  authentication:
+    - "Use Laravel Sanctum for API authentication"
+    - "Sanctum provides token-based auth for SPAs and mobile apps"
+    - "Configure sanctum.php for stateful domains"
+
+  eloquent:
+    - "Use custom casts with CastsAttributes interface"
+    - "Create custom cast classes in app/Casts/"
+    - "Return appropriate types from get() and set() methods"
+
+  http_client:
+    - "Use Http facade for making HTTP requests"
+    - "Chain methods for configuration: Http::withHeaders()->post()"
+    - "Use Http::fake() for testing external API calls"
+
+  blade:
+    - "Create component classes with php artisan make:component"
+    - "Use <x-component-name /> syntax for components"
+    - "Pass data to components via attributes"
+    - "Use @props directive in component views"
+
+  strings:
+    - "Use Str::of() for fluent string manipulation"
+    - "Chain string operations: Str::of($text)->slug()->lower()"
+    - "Available helpers: limit, words, camel, snake, etc."
+
+# Code examples
+examples:
+  custom_cast:
+    description: "Custom Eloquent cast in Laravel 7"
+    code: |
+      <?php
+
+      namespace App\Casts;
+
+      use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
+
+      class Json implements CastsAttributes
+      {
+          public function get($model, string $key, $value, array $attributes)
+          {
+              return json_decode($value, true);
+          }
+
+          public function set($model, string $key, $value, array $attributes)
+          {
+              return json_encode($value);
+          }
+      }
+
+      // In your model
+      protected $casts = [
+          'options' => Json::class,
+      ];
+
+  http_client:
+    description: "Using HTTP client in Laravel 7"
+    code: |
+      use Illuminate\Support\Facades\Http;
+
+      // Simple GET request
+      $response = Http::get('https://api.example.com/users');
+
+      // POST request with data
+      $response = Http::post('https://api.example.com/users', [
+          'name' => 'John Doe',
+          'email' => 'john@example.com',
+      ]);
+
+      // With headers and timeout
+      $response = Http::withHeaders([
+          'Authorization' => 'Bearer ' . $token,
+      ])->timeout(30)->get('https://api.example.com/data');
+
+      // Check response
+      if ($response->successful()) {
+          $data = $response->json();
+      }
+
+  blade_component:
+    description: "Blade components in Laravel 7"
+    code: |
+      // Component class: app/View/Components/Alert.php
+      <?php
+
+      namespace App\View\Components;
+
+      use Illuminate\View\Component;
+
+      class Alert extends Component
+      {
+          public $type;
+          public $message;
+
+          public function __construct($type, $message)
+          {
+              $this->type = $type;
+              $this->message = $message;
+          }
+
+          public function render()
+          {
+              return view('components.alert');
+          }
+      }
+
+      // Component view: resources/views/components/alert.blade.php
+      <div class="alert alert-{{ $type }}">
+          {{ $message }}
+      </div>
+
+      // Usage in blade
+      <x-alert type="success" message="Operation completed!" />
+
+  sanctum_api:
+    description: "API authentication with Sanctum"
+    code: |
+      // In routes/api.php
+      Route::post('/login', function (Request $request) {
+          $credentials = $request->validate([
+              'email' => 'required|email',
+              'password' => 'required',
+          ]);
+
+          if (!Auth::attempt($credentials)) {
+              return response()->json(['message' => 'Invalid credentials'], 401);
+          }
+
+          $user = Auth::user();
+          $token = $user->createToken('api-token')->plainTextToken;
+
+          return response()->json([
+              'user' => $user,
+              'token' => $token,
+          ]);
+      });
+
+      // Protected routes
+      Route::middleware('auth:sanctum')->group(function () {
+          Route::get('/user', fn(Request $request) => $request->user());
+      });
+
+  fluent_strings:
+    description: "Fluent string operations"
+    code: |
+      use Illuminate\Support\Str;
+
+      // Chain string operations
+      $slug = Str::of('Hello World')
+          ->lower()
+          ->slug('-')
+          ->__toString(); // hello-world
+
+      // String manipulation
+      $result = Str::of('  Laravel 7  ')
+          ->trim()
+          ->upper()
+          ->append(' Framework'); // LARAVEL 7 Framework
+
+      // Conditional operations
+      $text = Str::of('user@example.com')
+          ->when(true, function ($str) {
+              return $str->upper();
+          })
+          ->replace('@', ' at ');
+
+# Skills
+skills:
+  - name: "laravel-7-api-builder"
+    description: "Build APIs with Sanctum authentication"
+    prompt: |
+      When building APIs in Laravel 7:
+      1. Install Sanctum: composer require laravel/sanctum
+      2. Publish config: php artisan vendor:publish --provider="Laravel\Sanctum\SanctumServiceProvider"
+      3. Run migrations: php artisan migrate
+      4. Add HasApiTokens trait to User model
+      5. Use auth:sanctum middleware for protected routes
+      6. Issue tokens with $user->createToken('token-name')
+
+  - name: "blade-component-creator"
+    description: "Create reusable Blade components"
+    prompt: |
+      When creating Blade components:
+      1. Generate with: php artisan make:component ComponentName
+      2. Define properties in component class constructor
+      3. Create component view in resources/views/components/
+      4. Use <x-component-name /> syntax in views
+      5. Pass data via attributes: <x-alert type="success" />
+      6. Use @props directive in component views for type hinting
+
+# Version-specific notes
+notes:
+  - "Laravel 7 requires PHP 7.2.5 or higher"
+  - "Support ended on October 6th, 2021"
+  - "Consider upgrading to Laravel 8 or higher for security updates"
+  - "Sanctum replaces Laravel Passport for simple API authentication"
+  - "HTTP Client is now the recommended way over Guzzle directly"

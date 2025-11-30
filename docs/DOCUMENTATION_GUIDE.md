@@ -197,7 +197,6 @@ Before committing new documentation:
 For version-specific documentation:
 ```markdown
 > **Note**: This guide applies to DevFlow v1.0.0+
-> For older versions, see [v0.x docs](./legacy/v0.x.md)
 ```
 
 ## Examples of Good Documentation

@@ -1,0 +1,164 @@
+name: vue-frontend
+version: 1.0.0
+description: Vue.js frontend development guidelines
+framework: vue
+
+# Vue.js best practices
+conventions:
+  composition_api:
+    - "Use Composition API with <script setup>"
+    - "Prefer ref() for primitives, reactive() for objects"
+    - "Use computed() for derived state"
+    - "Extract reusable logic into composables"
+
+  component_structure:
+    - "Store components in resources/js/components/"
+    - "Use PascalCase for component names"
+    - "Follow single-file component structure"
+    - "Keep components focused and reusable"
+
+  props_and_events:
+    - "Define props with proper types"
+    - "Use defineProps() in <script setup>"
+    - "Emit events with defineEmits()"
+    - "Follow kebab-case for event names"
+
+  state_management:
+    - "Use Pinia for global state (Vue 3)"
+    - "Keep component state local when possible"
+    - "Use provide/inject for deep prop drilling"
+
+# TypeScript support
+typescript:
+  enabled: true
+  conventions:
+    - "Define interfaces for all props"
+    - "Type refs and reactive data"
+    - "Use PropType for complex prop types"
+    - "Leverage Vue's type helpers"
+
+# Code examples
+examples:
+  basic_component:
+    description: "Vue 3 Composition API component"
+    code: |
+      <script setup lang="ts">
+      import { ref, computed } from 'vue'
+
+      interface Props {
+        title: string
+        count?: number
+      }
+
+      const props = withDefaults(defineProps<Props>(), {
+        count: 0
+      })
+
+      const emit = defineEmits<{
+        (e: 'update', value: number): void
+      }>()
+
+      const localCount = ref(props.count)
+
+      const doubleCount = computed(() => localCount.value * 2)
+
+      function increment() {
+        localCount.value++
+        emit('update', localCount.value)
+      }
+      </script>
+
+      <template>
+        <div>
+          <h2>{{ title }}</h2>
+          <p>Count: {{ localCount }} (Double: {{ doubleCount }})</p>
+          <button @click="increment">Increment</button>
+        </div>
+      </template>
+
+  composable:
+    description: "Reusable composable function"
+    code: |
+      // composables/useUser.ts
+      import { ref, computed } from 'vue'
+
+      export function useUser() {
+        const user = ref(null)
+        const isAuthenticated = computed(() => !!user.value)
+
+        async function fetchUser() {
+          // Fetch user data
+          user.value = await fetch('/api/user').then(r => r.json())
+        }
+
+        return {
+          user,
+          isAuthenticated,
+          fetchUser
+        }
+      }
+
+# Skills specific to Vue development
+skills:
+  - name: "vue-component-generator"
+    description: "Generate Vue 3 components with TypeScript"
+    prompt: |
+      When creating Vue components:
+      1. Use <script setup lang="ts"> for TypeScript
+      2. Define Props interface if component accepts props
+      3. Use ref() for reactive primitives
+      4. Use computed() for derived values
+      5. Emit events with proper typing
+      6. Follow Vue 3 Composition API patterns
+      7. Add appropriate template structure
+
+  - name: "vue-composable-generator"
+    description: "Create reusable Vue composables"
+    prompt: |
+      When creating composables:
+      1. Place in composables/ directory
+      2. Name with 'use' prefix (useUser, useAuth)
+      3. Return reactive values and methods
+      4. Handle lifecycle appropriately
+      5. Make them reusable and testable
+
+# Testing with Vue
+testing:
+  framework: "vitest"
+  conventions:
+    - "Use @vue/test-utils for component testing"
+    - "Test component behavior, not implementation"
+    - "Mock external dependencies"
+    - "Test props, events, and computed properties"
+
+  example:
+    code: |
+      import { mount } from '@vue/test-utils'
+      import { describe, it, expect } from 'vitest'
+      import MyComponent from './MyComponent.vue'
+
+      describe('MyComponent', () => {
+        it('renders props correctly', () => {
+          const wrapper = mount(MyComponent, {
+            props: { title: 'Test' }
+          })
+          expect(wrapper.text()).toContain('Test')
+        })
+
+        it('emits update event on click', async () => {
+          const wrapper = mount(MyComponent)
+          await wrapper.find('button').trigger('click')
+          expect(wrapper.emitted('update')).toBeTruthy()
+        })
+      })
+
+# Recommended packages
+recommended_packages:
+  - name: "pinia"
+    description: "State management for Vue 3"
+
+  - name: "@vueuse/core"
+    description: "Collection of Vue Composition utilities"
+
+  - name: "vue-router"
+    description: "Official router for Vue.js"

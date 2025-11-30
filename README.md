@@ -1,38 +1,57 @@
 # DevFlow CLI
 
-**Open-Source AI Developer Environment Manager**
+**Adaptive AI Developer Environment Manager**
 
-DevFlow automates the setup of optimal AI development environments through intent-based configuration and community-driven blueprints.
+DevFlow intelligently detects your Laravel project stack and generates optimized configurations for your AI coding agents (Claude CLI, Cursor, and more).
 
-Transform hours of AI tool configuration into a single command.
+Transform hours of AI tool configuration into a single command with environment-aware setup.
 
 [![License](https://img.shields.io/github/license/saddamhussain734/devflow-cli)](LICENSE)
 [![Go Version](https://img.shields.io/github/go-mod/go-version/saddamhussain734/devflow-cli)](go.mod)
+[![Version](https://img.shields.io/badge/version-1.0.0-blue)](https://github.com/saddamhussain734/devflow-cli/releases)
 
 ## The Problem
 
-Powerful AI coding assistants (Claude CLI, Cursor, Copilot) require complex setup: context files, skills, MCP connections, and project-specific configurations. Most developers use only 10% of these tools' capabilities due to setup friction.
+Powerful AI coding assistants (Claude CLI, Cursor, GitHub Copilot) require complex setup: context files, skills, MCP connections, and project-specific configurations. Most developers use only 10% of these tools' capabilities due to setup friction.
 
-**DevFlow solves this** with automated, stack-specific configuration that sets up your AI environment in seconds.
+Worse, generic configurations don't understand your specific stack:
+- Laravel 10 vs Laravel 11 have different features
+- Pest vs PHPUnit require different testing patterns
+- Vue + Inertia vs Livewire need different component structures
+- Your AI assistant doesn't know which you use!
+
+**DevFlow solves this** with intelligent detection and adaptive configuration that matches YOUR actual project setup.
 
 ## Features
 
-- ✨ **One-Command Setup**: `devflow init` configures everything
-- 🎯 **Stack-Specific**: Optimized for Laravel (Node.js, Python coming soon)
-- 🤝 **Community-Driven**: Open-source blueprints that evolve
-- 🔧 **Tool-Agnostic**: Works with Claude CLI, Cursor, and more
-- 🚀 **Zero Lock-In**: Standard config files you control
+✨ **Intelligent Detection** - Automatically detects:
+- Laravel version (7.x - 12.x) with version-specific features
+- Frontend framework (Vue, React, Inertia, Livewire, Alpine)
+- Testing tools (Pest vs PHPUnit, Vitest vs Jest)
+- Code style tools (Laravel Pint, PHP-CS-Fixer)
+- Database configuration and more
+
+🎯 **Multi-Agent Support**:
+- Generate for Claude CLI (`--agent=claude`)
+- Generate for Cursor (`--agent=cursor`)
+- Generate for both (`--agent=both`)
+
+🏗️ **Adaptive Generation** - Configurations that match your actual stack:
+- Laravel 10 → Laravel 10 conventions (not Laravel 11)
+- Pest detected → Pest test examples (not PHPUnit)
+- Tailwind CSS → Tailwind best practices (not Bootstrap)
 
 ## Quick Start
 
 ### Installation
 
 ```bash
-# macOS/Linux (coming soon)
+# macOS/Linux
 curl -fsSL https://raw.githubusercontent.com/saddamhussain734/devflow-cli/main/install.sh | sh
-```
 
-Or [build from source](docs/guides/quickstart.md#installation).
+# Or download from releases
+# https://github.com/saddamhussain734/devflow-cli/releases
+```
 
 ### Usage
 
@@ -41,101 +60,195 @@ cd your-laravel-project
 devflow init
 ```
 
-That's it! DevFlow creates:
-- `CLAUDE.md` - AI context with coding standards
-- `.claude/settings.json` - MCP server configurations
-- `.claude/skills/` - Stack-specific AI skills
-- `.devflow/manifest.json` - Installation tracking
+DevFlow will:
+1. **Detect** your environment (Laravel version, Vue/React, Pest/PHPUnit, etc.)
+2. **Display** what it found for confirmation
+3. **Generate** AI configurations that match YOUR stack
 
-**[→ Full Quickstart Guide](docs/guides/quickstart.md)**
+## Example Output
+
+```bash
+$ devflow init
+
+🚀 DevFlow v1.0.0 - Adaptive AI Environment Setup
+================================================
+
+Step 1: Which AI coding agent(s) do you use?
+  1. Claude CLI
+  2. Cursor
+  3. Both (Claude + Cursor)
+
+Your choice: 1
+
+Step 2: Analyzing your project...
+
+🔍 Detected Environment:
+┌─────────────────────────────────────────────┐
+│ Backend                                     │
+├─────────────────────────────────────────────┤
+│ Framework:  Laravel 10.48.20                │
+│ PHP:        8.2.12                          │
+│ Type:       Full-stack                      │
+│                                             │
+│ Frontend                                    │
+├─────────────────────────────────────────────┤
+│ Framework:  Inertia.js + Vue.js 3.4.21     │
+│ Build Tool: Vite 5.1.0                     │
+│ TypeScript: Yes                            │
+│                                             │
+│ Testing                                     │
+├─────────────────────────────────────────────┤
+│ Backend:    PHPUnit                        │
+│ Frontend:   Vitest                          │
+│                                             │
+│ Database                                    │
+├─────────────────────────────────────────────┤
+│ Type:       MySQL                           │
+│ Database:   my_app                          │
+└─────────────────────────────────────────────┘
+
+Is this correct? [Y/n]: Y
+
+Step 3: Generating adaptive configuration...
+
+✓ Created files:
+  - CLAUDE.md (Laravel 10 + Vue + Inertia + TypeScript + PHPUnit)
+  - .claude/settings.json (MySQL MCP configured)
+
+✅ DevFlow setup complete!
+```
 
 ## What Gets Generated?
 
-### For Laravel Projects
+### For Claude CLI
 
-**CLAUDE.md** - Comprehensive AI context:
-- Laravel 11+ conventions and PSR-12 standards
-- Testing practices (Pest for features, PHPUnit for units)
-- API design best practices
-- Project structure and behavioral guidelines
+**CLAUDE.md** - Adaptive AI context that matches your stack:
+- Your exact Laravel version conventions (10, 11, 12, etc.)
+- Your frontend framework (Vue, React, Inertia, Livewire)
+- Your testing framework (Pest or PHPUnit with correct syntax)
+- Your styling approach (Tailwind, Bootstrap, or vanilla)
+- Your code quality tools (Pint, Larastan levels)
 
-**.claude/skills/** - Three powerful skills:
-- `laravel-test-generator` - Generate comprehensive tests
-- `laravel-migration-builder` - Create migrations from natural language
-- `laravel-api-resource` - Scaffold complete API resources
+**.claude/settings.json** - MCP server configurations:
+- Database MCP (configured for your DB type and database name)
+- Filesystem MCP (project root access)
+- Memory MCP (context retention)
 
-**.claude/settings.json** - MCP integration:
-- Database MCP for schema access
-- Shell permissions
-- Memory settings
+### For Cursor
 
-## Documentation
-
-- **[Quickstart Guide](docs/guides/quickstart.md)** - Get started in 5 minutes
-- **[Full Documentation](docs/)** - All guides and references
-- **[CHANGELOG](CHANGELOG.md)** - Version history
-- **[CONTRIBUTING](CONTRIBUTING.md)** - How to contribute
+**.cursorrules** - AI development rules:
+- Same adaptive awareness as Claude
+- Cursor-optimized format
+- Project-specific guidelines
 
 ## Commands
 
 ```bash
-# Initialize project (interactive)
+# Interactive mode with detection
 devflow init
 
-# Initialize with specific stack
-devflow init -s laravel
+# Auto-detect without prompts
+devflow init --auto
 
-# Skip prompts, use defaults
-devflow init -y
+# Specify AI agent
+devflow init --agent=claude
+devflow init --agent=cursor
+devflow init --agent=both
 
-# Use custom blueprint
-devflow init -b ./custom-blueprint.yaml
-
-# Check for updates (coming soon)
-devflow update
-
-# Package customizations (coming soon)
-devflow contribute
+# Override detection (if needed)
+devflow init --frontend=vue --testing=pest
 ```
 
-## Available Blueprints
+## Supported Stacks
 
-- ✅ **Laravel API** - Complete Laravel development setup
-- ⏳ **Node.js/Express** - Coming soon
-- ⏳ **Python/Django** - Coming soon
-- ⏳ **Ruby on Rails** - Coming soon
+### Backend
+- ✅ Laravel 7.x, 8.x, 9.x, 10.x, 11.x, 12.x
+- ⏳ Other frameworks coming soon
 
-Want a blueprint for your stack? [Open an issue](https://github.com/saddamhussain734/devflow-cli/issues)!
+### Frontend
+- ✅ Vue.js 2.x & 3.x
+- ✅ React
+- ✅ Inertia.js (with Vue or React)
+- ✅ Livewire
+- ✅ Alpine.js
+- ✅ Vanilla JavaScript
+
+### Testing
+- ✅ Pest
+- ✅ PHPUnit
+- ✅ Vitest
+- ✅ Jest
+- ✅ Laravel Dusk
+- ✅ Playwright
+- ✅ Cypress
+
+### Styling
+- ✅ Tailwind CSS
+- ✅ Bootstrap
+- ✅ Vanilla CSS/SASS
+
+### Build Tools
+- ✅ Vite
+- ✅ Laravel Mix
+- ✅ Webpack
+
+## Documentation
+
+- **[Quickstart Guide](docs/guides/quickstart.md)** - Get started in 5 minutes
+- **[Architecture](docs/development/V0.2.0_PLAN.md)** - Technical architecture
+- **[Full Documentation](docs/)** - All guides and references
+- **[CHANGELOG](CHANGELOG.md)** - Version history
+- **[CONTRIBUTING](CONTRIBUTING.md)** - How to contribute
+
+## How It Works
+
+```
+┌─────────────┐     ┌──────────────┐     ┌─────────────┐
+│   Detect    │────▶│   Analyze    │────▶│  Generate   │
+│             │     │              │     │             │
+│ • Laravel   │     │ • Match to   │     │ • CLAUDE.md │
+│ • Frontend  │     │   templates  │     │ • settings  │
+│ • Testing   │     │ • Assemble   │     │ • .cursorrules
+│ • Database  │     │   config     │     │             │
+│ • Tools     │     │              │     │             │
+└─────────────┘     └──────────────┘     └─────────────┘
+```
+
+1. **Detection**: Analyzes composer.json, package.json, .env, config files
+2. **Template Assembly**: Loads modular blueprints matching your stack
+3. **Adaptive Generation**: Creates configs with YOUR project's specifics
 
 ## Contributing
 
-We welcome contributions! Please see:
-- **[Contributing Guide](CONTRIBUTING.md)** - How to contribute
-- **[Architecture Docs](docs/development/architecture.md)** - Technical details
-- **[Development Setup](docs/development/github-setup.md)** - For maintainers
+We welcome contributions! DevFlow is designed for extensibility:
+
+- **Add framework support**: Create detection logic + templates
+- **Improve detection**: Enhance accuracy for edge cases
+- **Add AI agents**: Implement new generator (like Copilot)
+- **Create blueprints**: YAML templates for different stacks
+
+See **[CONTRIBUTING.md](CONTRIBUTING.md)** for details.
 
 ## Roadmap
 
-### ✅ Phase 1: Foundation (Current)
-- CLI with Cobra framework
-- Laravel API blueprint
-- Blueprint parser and validator
-- File generation system
+### ✅ v1.0.0 - Initial Release (Current)
+- Intelligent environment detection
+- Multi-agent support (Claude + Cursor)
+- Adaptive configuration generation
+- Version-aware templates (Laravel 7-12)
+- Blueprint-based architecture
+- Comprehensive testing
 
-### 🔄 Phase 2: Registry (Next)
-- Cloud-hosted blueprint registry
-- `devflow update` functionality
-- Blueprint versioning
+### 📋 v1.1.0 - Enhanced Features
+- `devflow update` command for refreshing configurations
+- Custom blueprint support from external repos
+- Additional MCP server configurations
 
-### 📋 Phase 3: Community
-- More stack blueprints (Node.js, Python, Django)
-- Community contribution workflow
-- Blueprint validation CI/CD
-
-### 🎯 Phase 4: Teams & Intelligence
-- Team blueprint sharing
-- Smart suggestions
-- `devflow doctor` for auditing
+### 🎯 v2.0.0 - Multi-Framework Support
+- Node.js/Express support
+- Python/Django support
+- Ruby on Rails support
+- VS Code extension support
 
 ## License
 
@@ -149,7 +262,7 @@ MIT License - see [LICENSE](LICENSE) for details.
 
 ## Acknowledgments
 
-Built with ❤️ for developers who want to focus on building, not configuring.
+Built with ❤️ for developers who want AI assistants that understand their actual stack.
 
 Thanks to:
 - [Anthropic](https://www.anthropic.com) for Claude and Claude CLI
@@ -158,4 +271,4 @@ Thanks to:
 
 ---
 
-**Made by developers, for developers.**
+**Smart configurations for smart developers.**

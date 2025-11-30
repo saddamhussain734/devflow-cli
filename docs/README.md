@@ -1,6 +1,13 @@
 # DevFlow CLI Documentation
 
-Welcome to the DevFlow CLI documentation! This directory contains all the guides and technical documentation for the project.
+Welcome to the DevFlow CLI documentation! DevFlow v1.0.0 brings intelligent detection and adaptive configuration for your Laravel projects.
+
+## 🚀 Key Features
+
+- **Intelligent Detection**: Automatically detects Laravel version, frontend frameworks, testing tools, and more
+- **Multi-Agent Support**: Generate for Claude CLI, Cursor, or both
+- **Adaptive Configuration**: Get configs that match YOUR actual stack, not generic templates
+- **Blueprint-Based Architecture**: All generated content comes from modular YAML templates
 
 ## 📚 Documentation Structure
 
@@ -8,10 +15,11 @@ Welcome to the DevFlow CLI documentation! This directory contains all the guides
 
 #### Getting Started
 - **[Quickstart Guide](guides/quickstart.md)** - Get up and running in 5 minutes
-  - Installation methods
-  - Your first DevFlow project
-  - Understanding generated files
-  - Next steps
+  - Installation methods (from releases or source)
+  - Interactive vs auto mode
+  - Understanding detection
+  - Generated files explained
+  - Common workflows and troubleshooting
 
 ### For Contributors
 
@@ -33,6 +41,12 @@ Welcome to the DevFlow CLI documentation! This directory contains all the guides
   - Release automation
   - Publishing to GitHub
   - Post-release steps
+
+- **[Technical Architecture](development/V0.2.0_PLAN.md)** - System design and architecture
+  - Detection system design
+  - Multi-agent support
+  - Adaptive template system
+  - Blueprint architecture
 
 ### Blueprints
 - **[Laravel Blueprint](blueprints/laravel.md)** - Laravel API configuration details _(coming soon)_
@@ -119,4 +133,4 @@ Documentation improvements are always welcome!
 
 ---
 
-**Last Updated**: 2025-11-29
+**Last Updated**: 2025-11-30

@@ -1,0 +1,300 @@
+name: laravel-v9
+version: 1.0.0
+description: Laravel 9 specific features and conventions
+category: version
+framework: laravel
+
+# Laravel 9 introduced features
+features:
+  - "Minimum PHP 8.0 required"
+  - "Anonymous migration classes"
+  - "Controller route groups"
+  - "Enum casting for Eloquent"
+  - "Implicit route bindings with enums"
+  - "Forced scoped bindings"
+  - "Improved accessor/mutator syntax"
+  - "Improved validation of nested array data"
+  - "Full-text indexes and where clauses"
+  - "New query builder interface"
+  - "Symfony 6 components"
+  - "Improved exception page (Ignition)"
+  - "Test coverage using Artisan test command"
+  - "Scout database engine"
+
+# Laravel 9 specific conventions
+conventions:
+  migrations:
+    - "Use anonymous migration classes (no class name conflicts)"
+    - "Return statements from migration files"
+    - "Leverage new schema builder methods"
+    - "Use fullText() for full-text indexes"
+
+  models:
+    - "Use PHP 8.0+ features: typed properties, constructor promotion"
+    - "Cast to PHP 8.1 enums with AsEnumCollection"
+    - "Use new accessor/mutator syntax with Attribute class"
+    - "Define casts as protected array property"
+
+  routes:
+    - "Group routes by controller with Route::controller()"
+    - "Use enum route binding for type safety"
+    - "Leverage scopeBindings for scoped relationships"
+
+  validation:
+    - "Use nested array validation improvements"
+    - "Validate enum values with enum rule"
+    - "Use exclude_if, exclude_unless for conditional validation"
+
+  queries:
+    - "Use fullText() and whereFullText() for full-text search"
+    - "Leverage sole() to get single row or throw exception"
+    - "Use value() and soleValue() for single values"
+
+  testing:
+    - "Run tests with coverage: php artisan test --coverage"
+    - "Set minimum coverage threshold in phpunit.xml"
+    - "Use --parallel for faster test execution"
+
+# Code examples
+examples:
+  anonymous_migration:
+    description: "Anonymous migration classes"
+    code: |
+      <?php
+
+      use Illuminate\Database\Migrations\Migration;
+      use Illuminate\Database\Schema\Blueprint;
+      use Illuminate\Support\Facades\Schema;
+
+      return new class extends Migration
+      {
+          public function up()
+          {
+              Schema::create('posts', function (Blueprint $table) {
+                  $table->id();
+                  $table->string('title');
+                  $table->text('content');
+                  $table->fullText('content'); // Full-text index
+                  $table->timestamps();
+              });
+          }
+
+          public function down()
+          {
+              Schema::dropIfExists('posts');
+          }
+      };
+
+  enum_casting:
+    description: "Enum casting in Eloquent models"
+    code: |
+      <?php
+
+      namespace App\Enums;
+
+      enum PostStatus: string
+      {
+          case Draft = 'draft';
+          case Published = 'published';
+          case Archived = 'archived';
+      }
+
+      // In your model
+      use App\Enums\PostStatus;
+
+      class Post extends Model
+      {
+          protected $casts = [
+              'status' => PostStatus::class,
+          ];
+      }
+
+      // Usage
+      $post = new Post();
+      $post->status = PostStatus::Published;
+      $post->save();
+
+      // Query with enum
+      $posts = Post::where('status', PostStatus::Published)->get();
+
+  new_accessors:
+    description: "Improved accessor/mutator syntax"
+    code: |
+      <?php
+
+      use Illuminate\Database\Eloquent\Casts\Attribute;
+
+      class User extends Model
+      {
+          // Old way (still works)
+          public function getFirstNameAttribute($value)
+          {
+              return ucfirst($value);
+          }
+
+          // New way with Attribute
+          protected function firstName(): Attribute
+          {
+              return Attribute::make(
+                  get: fn ($value) => ucfirst($value),
+                  set: fn ($value) => strtolower($value),
+              );
+          }
+
+          // Computed attribute
+          protected function fullName(): Attribute
+          {
+              return Attribute::make(
+                  get: fn () => "{$this->first_name} {$this->last_name}",
+              );
+          }
+      }
+
+      // Usage remains the same
+      $user->first_name; // Accessors work automatically
+      $user->full_name;  // Computed property
+
+  controller_routes:
+    description: "Controller route groups"
+    code: |
+      use App\Http\Controllers\OrderController;
+
+      // Group routes by controller
+      Route::controller(OrderController::class)->group(function () {
+          Route::get('/orders', 'index');
+          Route::post('/orders', 'store');
+          Route::get('/orders/{order}', 'show');
+          Route::put('/orders/{order}', 'update');
+          Route::delete('/orders/{order}', 'destroy');
+      });
+
+      // With prefix and name
+      Route::controller(OrderController::class)
+          ->prefix('orders')
+          ->name('orders.')
+          ->group(function () {
+              Route::get('/', 'index')->name('index');
+              Route::post('/', 'store')->name('store');
+              Route::get('/{order}', 'show')->name('show');
+          });
+
+  enum_route_binding:
+    description: "Route binding with enums"
+    code: |
+      <?php
+
+      namespace App\Enums;
+
+      enum Category: string
+      {
+          case Electronics = 'electronics';
+          case Clothing = 'clothing';
+          case Books = 'books';
+      }
+
+      // In routes
+      use App\Enums\Category;
+
+      Route::get('/products/{category}', function (Category $category) {
+          return Product::where('category', $category)->get();
+      });
+
+      // Visit: /products/electronics
+      // $category will be Category::Electronics enum
+
+  fulltext_search:
+    description: "Full-text search in MySQL/PostgreSQL"
+    code: |
+      // Create full-text index in migration
+      Schema::create('posts', function (Blueprint $table) {
+          $table->id();
+          $table->string('title');
+          $table->text('content');
+          $table->fullText(['title', 'content']);
+          $table->timestamps();
+      });
+
+      // Query with full-text search
+      $posts = Post::whereFullText(['title', 'content'], 'laravel framework')
+          ->get();
+
+      // With language mode (MySQL)
+      $posts = Post::whereFullText('content', 'search query', [
+          'mode' => 'boolean'
+      ])->get();
+
+  sole_method:
+    description: "Get single row or throw exception"
+    code: |
+      // Get exactly one row, throw exception if 0 or >1
+      $user = User::where('email', $email)->sole();
+
+      // Get single value
+      $email = User::where('id', 1)->value('email');
+
+      // Get single value or throw exception
+      $email = User::where('active', true)->soleValue('email');
+
+  nested_validation:
+    description: "Improved nested array validation"
+    code: |
+      $request->validate([
+          'photos' => 'required|array|min:1',
+          'photos.*.image' => 'required|image',
+          'photos.*.title' => 'required|string|max:255',
+          'photos.*.description' => 'nullable|string',
+
+          // Validate array keys
+          'attendees.*.name' => 'required|string',
+          'attendees.*.email' => 'required|email',
+
+          // Exclude fields conditionally
+          'status' => 'required|in:draft,published',
+          'published_at' => 'exclude_if:status,draft|required|date',
+      ]);
+
+# Skills
+skills:
+  - name: "laravel-9-enum-handler"
+    description: "Work with PHP 8.1 enums in Laravel"
+    prompt: |
+      When using enums in Laravel 9:
+      1. Define backed enums in app/Enums/
+      2. Use string or int as backing type
+      3. Cast model attributes to enum class
+      4. Use enums in route bindings for type safety
+      5. Validate enum values with 'enum:EnumClass' rule
+      6. Query models with enum values directly
+
+  - name: "fulltext-search-builder"
+    description: "Implement full-text search"
+    prompt: |
+      When implementing full-text search:
+      1. Add fullText() index in migration
+      2. Works with MySQL (InnoDB/MyISAM) and PostgreSQL
+      3. Use whereFullText() for searching
+      4. Specify search mode for MySQL (boolean, natural language)
+      5. Index multiple columns together for better results
+      6. Consider Laravel Scout for advanced search needs
+
+  - name: "attribute-accessor-creator"
+    description: "Create accessors/mutators with new syntax"
+    prompt: |
+      When creating accessors/mutators:
+      1. Define method returning Attribute instance
+      2. Use Attribute::make() with get and/or set closures
+      3. Get closure receives the raw value
+      4. Set closure receives the incoming value
+      5. Computed properties only need get closure
+      6. Use for transformations, formatting, or computed values
+
+# Version-specific notes
+notes:
+  - "Laravel 9 requires PHP 8.0 or higher"
+  - "Full support for PHP 8.1 features including enums"
+  - "LTS release with support until February 2024"
+  - "Bug fixes until August 6th, 2024"
+  - "Security fixes until February 6th, 2025"
+  - "Symfony Mailer replaces SwiftMailer"
+  - "Flysystem 3.x for filesystem operations"
+  - "Uses Symfony 6.x components"

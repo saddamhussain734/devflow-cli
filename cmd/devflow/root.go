@@ -9,15 +9,15 @@ import (
 
 var rootCmd = &cobra.Command{
 	Use:   "devflow",
-	Short: "DevFlow - AI Developer Environment Manager",
+	Short: "DevFlow - Adaptive AI Environment Manager",
 	Long: `DevFlow is an open-source platform that automates the setup of optimal
-AI development environments through intent-based configuration and
-community-driven blueprints.
+AI development environments through intelligent detection and adaptive
+configuration.
 
-Transform the complex, fragmented AI tool setup process into a single
-command that configures everything you need based on your stack, workflow,
-and intent.`,
-	Version: "0.1.0",
+DevFlow detects your actual tech stack and versions, then generates
+optimized configurations for your AI coding agents (Claude CLI, Cursor, etc.)
+that match your project's specific setup.`,
+	Version: "1.0.0",
 }
 
 func Execute() {

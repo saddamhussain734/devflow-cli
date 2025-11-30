@@ -1,0 +1,199 @@
+name: laravel-livewire
+version: 1.0.0
+description: Laravel Livewire for reactive components
+category: frontend
+framework: livewire
+
+# Livewire-specific principles
+principles:
+  - name: "Server-Side Reactivity"
+    description: "Build reactive interfaces without leaving Laravel"
+
+  - name: "Component-Driven"
+    description: "Encapsulate UI and logic in Livewire components"
+
+  - name: "Wire Model Binding"
+    description: "Two-way data binding with wire:model"
+
+# Livewire conventions
+conventions:
+  components:
+    - "Store components in app/Livewire/ (or app/Http/Livewire/ for older versions)"
+    - "Name components with PascalCase (CreateUser, UserProfile)"
+    - "Use descriptive component names that reflect their purpose"
+    - "Keep components focused on a single responsibility"
+
+  properties:
+    - "Define public properties for reactive data"
+    - "Use #[Rule] attribute for validation rules (Livewire 3)"
+    - "Type-hint properties when possible"
+    - "Use computed properties for derived values"
+
+  methods:
+    - "Prefix action methods clearly (save, delete, update)"
+    - "Use $this->dispatch() for events"
+    - "Validate before persisting: $this->validate()"
+    - "Return redirects or views as needed"
+
+  views:
+    - "Store views in resources/views/livewire/"
+    - "Use wire:model for form inputs"
+    - "Use wire:click for button actions"
+    - "Add wire:loading states for better UX"
+    - "Use wire:key in loops for proper tracking"
+
+  lifecycle:
+    - "Use mount() for initialization"
+    - "Use updated($property) for property-specific updates"
+    - "Use render() to return the view"
+    - "Clean up resources in dehydrate() if needed"
+
+# Code style
+code_style:
+  - "Use Livewire 3 syntax with attributes"
+  - "Keep component classes clean and focused"
+  - "Use Alpine.js for simple client-side interactions"
+  - "Follow Laravel PSR-12 standards for PHP code"
+
+# Livewire examples
+examples:
+  basic_component:
+    description: "Basic Livewire component with form"
+    code: |
+      <?php
+
+      namespace App\Livewire;
+
+      use Livewire\Component;
+      use Livewire\Attributes\Rule;
+      use App\Models\User;
+
+      class CreateUser extends Component
+      {
+          #[Rule('required|min:3')]
+          public $name = '';
+
+          #[Rule('required|email|unique:users')]
+          public $email = '';
+
+          public function save()
+          {
+              $this->validate();
+
+              User::create([
+                  'name' => $this->name,
+                  'email' => $this->email,
+              ]);
+
+              session()->flash('message', 'User created successfully!');
+
+              $this->reset();
+          }
+
+          public function render()
+          {
+              return view('livewire.create-user');
+          }
+      }
+
+  component_view:
+    description: "Livewire component view with wire directives"
+    code: |
+      <div>
+          @if (session()->has('message'))
+              <div class="alert alert-success">
+                  {{ session('message') }}
+              </div>
+          @endif
+
+          <form wire:submit="save">
+              <div>
+                  <label for="name">Name</label>
+                  <input type="text" id="name" wire:model="name">
+                  @error('name') <span class="error">{{ $message }}</span> @enderror
+              </div>
+
+              <div>
+                  <label for="email">Email</label>
+                  <input type="email" id="email" wire:model="email">
+                  @error('email') <span class="error">{{ $message }}</span> @enderror
+              </div>
+
+              <button type="submit" wire:loading.attr="disabled">
+                  <span wire:loading.remove>Save</span>
+                  <span wire:loading>Saving...</span>
+              </button>
+          </form>
+      </div>
+
+  real_time_validation:
+    description: "Real-time validation with wire:model.live"
+    code: |
+      <?php
+
+      namespace App\Livewire;
+
+      use Livewire\Component;
+      use Livewire\Attributes\Rule;
+
+      class SearchUsers extends Component
+      {
+          #[Rule('min:2')]
+          public $search = '';
+
+          public $results = [];
+
+          public function updatedSearch()
+          {
+              $this->validate();
+
+              $this->results = User::where('name', 'like', "%{$this->search}%")
+                  ->limit(10)
+                  ->get();
+          }
+
+          public function render()
+          {
+              return view('livewire.search-users');
+          }
+      }
+
+  with_alpine:
+    description: "Combining Livewire with Alpine.js"
+    code: |
+      <div x-data="{ open: false }">
+          <button @click="open = !open">Toggle Details</button>
+
+          <div x-show="open" x-transition>
+              <div wire:click="loadDetails">
+                  <span wire:loading>Loading details...</span>
+                  <div wire:loading.remove>
+                      {{ $details }}
+                  </div>
+              </div>
+          </div>
+      </div>
+
+# Livewire-specific skills
+skills:
+  - name: "livewire-component-generator"
+    description: "Generate Livewire components"
+    prompt: |
+      When creating Livewire components:
+      1. Use `php artisan make:livewire ComponentName` command
+      2. Define public properties for reactive data
+      3. Add validation rules using #[Rule] attributes
+      4. Implement action methods (save, delete, update)
+      5. Use wire:model for two-way binding in views
+      6. Add wire:loading states for better UX
+
+  - name: "livewire-best-practices"
+    description: "Apply Livewire best practices"
+    prompt: |
+      Best practices:
+      1. Use wire:model.live sparingly (causes server roundtrips)
+      2. Debounce frequent updates with wire:model.debounce
+      3. Use wire:key in loops to track items properly
+      4. Avoid N+1 queries - eager load relationships
+      5. Use events for component communication
+      6. Keep component state minimal - compute what you can

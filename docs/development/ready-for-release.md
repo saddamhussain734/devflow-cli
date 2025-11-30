@@ -147,7 +147,7 @@ Once the release is published:
 curl -fsSL https://raw.githubusercontent.com/saddamhussain734/devflow-cli/main/install.sh | sh
 
 # Or download manually
-curl -L https://github.com/saddamhussain734/devflow-cli/releases/download/v0.1.0/devflow-darwin-amd64 -o devflow
+curl -L https://github.com/saddamhussain734/devflow-cli/releases/download/v1.0.0/devflow-darwin-amd64 -o devflow
 chmod +x devflow
 ./devflow --version
 ```
@@ -156,7 +156,7 @@ chmod +x devflow
 
 Check these pages on GitHub:
 - [ ] Main page shows README correctly
-- [ ] Releases page has v0.1.0 with 5 files
+- [ ] Releases page has v1.0.0 with 5 files
 - [ ] All download links work
 - [ ] Install script successfully downloads and installs
 - [ ] Binary runs: `devflow --version`
@@ -217,7 +217,7 @@ A: Yes! Run `go build -o devflow .` and test the binary.
 A: Delete the tag (`git tag -d v0.1.0 && git push origin :v0.1.0`), make changes, and tag again.
 
 **Q: How do I create subsequent releases?**
-A: Use `./scripts/prepare-release.sh 0.2.0` - it automates the process.
+A: Use `./scripts/prepare-release.sh 1.1.0` - it automates the process.
 
 ## Support
 

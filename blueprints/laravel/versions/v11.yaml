@@ -1,0 +1,99 @@
+name: laravel-v11
+version: 1.0.0
+description: Laravel 11 specific features and conventions
+laravel_version: 11
+
+# Laravel 11 specific features
+features:
+  - "Streamlined application structure"
+  - "Per-second rate limiting"
+  - "Health routing"
+  - "Graceful encryption key rotation"
+  - "Queue interaction testing"
+  - "New Artisan commands"
+  - "Volt (optional Livewire feature)"
+
+# Version-specific conventions
+conventions:
+  - "Use slim application structure (fewer default files)"
+  - "Leverage per-second rate limiting for APIs"
+  - "Use health check routes for monitoring"
+  - "Take advantage of improved queue testing"
+  - "Use new dumpHeaders() and dumpSession() methods"
+
+# Laravel 11 specific code examples
+examples:
+  rate_limiting:
+    description: "Per-second rate limiting"
+    code: |
+      use Illuminate\Support\Facades\RateLimiter;
+
+      RateLimiter::for('api', function (Request $request) {
+          return Limit::perSecond(10);
+      });
+
+  health_check:
+    description: "Health check routing"
+    code: |
+      // In routes/web.php or bootstrap/app.php
+      ->withRouting(
+          health: '/up',
+      )
+
+  queue_testing:
+    description: "Enhanced queue testing"
+    code: |
+      Queue::fake();
+
+      // Dispatch job
+      ProcessPodcast::dispatch($podcast);
+
+      // Assert specific job was pushed
+      Queue::assertPushed(ProcessPodcast::class, function ($job) use ($podcast) {
+          return $job->podcast->id === $podcast->id;
+      });
+
+# Application structure differences
+structure:
+  note: "Laravel 11 has a slimmer structure"
+  changes:
+    - "Middleware defined in bootstrap/app.php instead of app/Http/Kernel.php"
+    - "Exception handling in bootstrap/app.php"
+    - "Schedule in routes/console.php instead of app/Console/Kernel.php"
+    - "RouteServiceProvider removed"
+
+# New features to leverage
+new_features:
+  - name: "Model casts method"
+    description: "Define casts as a method instead of property"
+    code: |
+      protected function casts(): array
+      {
+          return [
+              'email_verified_at' => 'datetime',
+              'is_admin' => 'boolean',
+          ];
+      }
+
+  - name: "Encryption key rotation"
+    description: "Gracefully rotate application encryption keys"
+
+  - name: "Volt support"
+    description: "Single-file Livewire components (optional)"
+
+# Testing improvements
+testing:
+  - "Use withoutVite() to skip Vite in tests"
+  - "Leverage dumpHeaders() for debugging"
+  - "Use Queue::fake() with new assertion methods"
+
+# Recommended packages for Laravel 11
+recommended_packages:
+  - name: "livewire/volt"
+    description: "Single-file Livewire components (if using Livewire)"
+
+  - name: "laravel/pulse"
+    description: "Application performance monitoring"
+
+  - name: "laravel/prompts"
+    description: "Beautiful CLI prompts"

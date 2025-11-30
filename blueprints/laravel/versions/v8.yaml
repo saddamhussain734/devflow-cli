@@ -1,0 +1,247 @@
+name: laravel-v8
+version: 1.0.0
+description: Laravel 8 specific features and conventions
+category: version
+framework: laravel
+
+# Laravel 8 introduced features
+features:
+  - "Laravel Jetstream for authentication scaffolding"
+  - "Model factory classes (replacing factory functions)"
+  - "Migration squashing"
+  - "Job batching for queued jobs"
+  - "Rate limiting improvements"
+  - "Time testing helpers"
+  - "Dynamic blade components"
+  - "Event listener improvements"
+  - "Maintenance mode improvements"
+  - "Closure dispatch to queues"
+
+# Laravel 8 specific conventions
+conventions:
+  factories:
+    - "Use model factory classes instead of factory functions"
+    - "Define factories in database/factories/"
+    - "Extend Illuminate\\Database\\Eloquent\\Factories\\Factory"
+    - "Use HasFactory trait in models"
+    - "Call Model::factory()->create() to generate instances"
+
+  models:
+    - "Use HasFactory trait for all models"
+    - "Define $table and $fillable explicitly"
+    - "Use model directory: app/Models/ (new default)"
+    - "Leverage attribute casting with $casts array"
+
+  queues:
+    - "Use Bus::batch() for job batching"
+    - "Chain jobs with then(), catch(), finally()"
+    - "Monitor batch progress with $batch->progress()"
+    - "Use batch callbacks for completion handling"
+
+  routes:
+    - "Use RouteServiceProvider for route configuration"
+    - "Route model binding happens automatically"
+    - "Use rate limiting with RateLimiter facade"
+    - "Configure rate limiters in RouteServiceProvider"
+
+  testing:
+    - "Use Time::freeze() for time-based testing"
+    - "Travel in time with $this->travel()"
+    - "Use assertDatabaseHas() for database assertions"
+    - "Leverage parallel testing for faster tests"
+
+  migrations:
+    - "Use migration squashing to reduce migration count"
+    - "Run: php artisan schema:dump"
+    - "Creates schema dump in database/schema/"
+    - "New migrations run after squashed schema"
+
+# Code examples
+examples:
+  model_factory:
+    description: "New model factory class syntax"
+    code: |
+      <?php
+
+      namespace Database\Factories;
+
+      use App\Models\User;
+      use Illuminate\Database\Eloquent\Factories\Factory;
+      use Illuminate\Support\Str;
+
+      class UserFactory extends Factory
+      {
+          protected $model = User::class;
+
+          public function definition()
+          {
+              return [
+                  'name' => $this->faker->name(),
+                  'email' => $this->faker->unique()->safeEmail(),
+                  'email_verified_at' => now(),
+                  'password' => bcrypt('password'),
+                  'remember_token' => Str::random(10),
+              ];
+          }
+
+          public function unverified()
+          {
+              return $this->state(function (array $attributes) {
+                  return [
+                      'email_verified_at' => null,
+                  ];
+              });
+          }
+      }
+
+      // In your model
+      use Illuminate\Database\Eloquent\Factories\HasFactory;
+
+      class User extends Authenticatable
+      {
+          use HasFactory;
+      }
+
+      // Usage in tests or seeders
+      $user = User::factory()->create();
+      $unverified = User::factory()->unverified()->create();
+      $users = User::factory()->count(10)->create();
+
+  job_batching:
+    description: "Job batching for queued jobs"
+    code: |
+      use Illuminate\Bus\Batch;
+      use Illuminate\Support\Facades\Bus;
+
+      $batch = Bus::batch([
+          new ProcessPodcast($podcast1),
+          new ProcessPodcast($podcast2),
+          new ProcessPodcast($podcast3),
+      ])->then(function (Batch $batch) {
+          // All jobs completed successfully
+      })->catch(function (Batch $batch, Throwable $e) {
+          // First batch job failure detected
+      })->finally(function (Batch $batch) {
+          // The batch has finished executing
+      })->dispatch();
+
+      // Check batch status
+      $batch = Bus::findBatch($batchId);
+      if ($batch->finished()) {
+          // All jobs completed
+      }
+
+  rate_limiting:
+    description: "Custom rate limiting"
+    code: |
+      // In App\Providers\RouteServiceProvider
+      use Illuminate\Cache\RateLimiting\Limit;
+      use Illuminate\Support\Facades\RateLimiter;
+
+      protected function configureRateLimiting()
+      {
+          RateLimiter::for('api', function (Request $request) {
+              return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+          });
+
+          RateLimiter::for('uploads', function (Request $request) {
+              return $request->user()->isPremium()
+                  ? Limit::none()
+                  : Limit::perMinute(10);
+          });
+      }
+
+      // In routes
+      Route::middleware(['throttle:uploads'])->group(function () {
+          Route::post('/upload', [FileController::class, 'upload']);
+      });
+
+  time_testing:
+    description: "Time manipulation in tests"
+    code: |
+      use Illuminate\Support\Facades\Date;
+
+      test('subscription expires after trial period', function () {
+          // Freeze time
+          $this->freezeTime();
+
+          $user = User::factory()->create();
+          $user->startTrial();
+
+          // Travel forward 14 days
+          $this->travel(14)->days();
+
+          expect($user->fresh()->trial_expired)->toBeTrue();
+      });
+
+      // Or with Time facade
+      use Illuminate\Support\Facades\Time;
+
+      Time::freeze(function () {
+          $user->createPost();
+          expect($user->posts()->first()->created_at)->toBe(now());
+      });
+
+  dynamic_components:
+    description: "Dynamic Blade components"
+    code: |
+      // Determine component dynamically
+      <x-dynamic-component :component="$componentName" :data="$data" />
+
+      // Conditional component rendering
+      @php
+          $component = $user->isPremium() ? 'premium-card' : 'basic-card';
+      @endphp
+
+      <x-dynamic-component :component="$component" :user="$user" />
+
+  maintenance_mode:
+    description: "Improved maintenance mode"
+    code: |
+      // Enable maintenance mode with secret
+      php artisan down --secret="my-secret-token"
+
+      // Access site at: https://example.com/my-secret-token
+
+      // Pre-render view for maintenance mode
+      php artisan down --render="errors::503"
+
+      // Redirect to different URL
+      php artisan down --redirect=/
+
+      // Allow specific IPs
+      php artisan down --allow=127.0.0.1 --allow=192.168.0.1
+
+# Skills
+skills:
+  - name: "laravel-8-factory-builder"
+    description: "Create model factories using new class syntax"
+    prompt: |
+      When creating model factories:
+      1. Generate with: php artisan make:factory UserFactory --model=User
+      2. Define default attributes in definition() method
+      3. Create states for variations using state() method
+      4. Use faker for generating fake data
+      5. Add HasFactory trait to models
+      6. Use Model::factory()->create() in tests
+
+  - name: "job-batch-handler"
+    description: "Implement job batching for bulk operations"
+    prompt: |
+      When implementing job batching:
+      1. Define jobs that should run as a batch
+      2. Use Bus::batch() to dispatch multiple jobs
+      3. Add then() callback for successful completion
+      4. Add catch() callback for handling failures
+      5. Add finally() callback for cleanup
+      6. Store batch ID to track progress
+      7. Use $batch->progress() to show completion percentage
+
+# Version-specific notes
+notes:
+  - "Laravel 8 requires PHP 7.3 or higher"
+  - "Models moved to app/Models/ directory by default"
+  - "Factory functions deprecated in favor of factory classes"
+  - "Support ended on July 26th, 2022"
+  - "Jetstream provides Livewire or Inertia scaffolding"
+  - "Consider using Jetstream for new projects with authentication"

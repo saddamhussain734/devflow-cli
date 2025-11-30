@@ -1,0 +1,327 @@
+name: phpunit-testing
+version: 1.0.0
+description: PHPUnit testing framework guidelines
+framework: phpunit
+
+# PHPUnit conventions
+conventions:
+  test_structure:
+    - "Test methods must be public"
+    - "Prefix test methods with 'test_' or use @test annotation"
+    - "Use descriptive test method names"
+    - "One assertion concept per test method"
+
+  assertions:
+    - "Use $this->assert* methods"
+    - "Choose specific assertions over generic ones"
+    - "Add optional failure messages for clarity"
+    - "Use assertTrue/assertFalse for boolean checks"
+
+  organization:
+    - "Feature tests in tests/Feature/"
+    - "Unit tests in tests/Unit/"
+    - "Extend Tests\\TestCase for Laravel features"
+    - "Use setUp() and tearDown() for test setup"
+
+# Code examples
+examples:
+  basic_test:
+    description: "Simple PHPUnit test"
+    code: |
+      <?php
+
+      namespace Tests\Feature;
+
+      use Tests\TestCase;
+      use App\Models\User;
+      use Illuminate\Foundation\Testing\RefreshDatabase;
+
+      class UserTest extends TestCase
+      {
+          use RefreshDatabase;
+
+          public function test_creates_new_user()
+          {
+              $user = User::factory()->create([
+                  'name' => 'John Doe',
+                  'email' => 'john@example.com',
+              ]);
+
+              $this->assertInstanceOf(User::class, $user);
+              $this->assertEquals('John Doe', $user->name);
+              $this->assertEquals('john@example.com', $user->email);
+          }
+      }
+
+  http_test:
+    description: "HTTP feature test"
+    code: |
+      <?php
+
+      namespace Tests\Feature;
+
+      use Tests\TestCase;
+      use App\Models\User;
+      use Illuminate\Foundation\Testing\RefreshDatabase;
+
+      class DashboardTest extends TestCase
+      {
+          use RefreshDatabase;
+
+          public function test_displays_dashboard_to_authenticated_users()
+          {
+              $user = User::factory()->create();
+
+              $response = $this->actingAs($user)->get('/dashboard');
+
+              $response->assertOk();
+              $response->assertSee('Dashboard');
+          }
+
+          public function test_redirects_guests_to_login()
+          {
+              $response = $this->get('/dashboard');
+
+              $response->assertRedirect('/login');
+          }
+      }
+
+  database_test:
+    description: "Database testing"
+    code: |
+      <?php
+
+      namespace Tests\Feature;
+
+      use Tests\TestCase;
+      use App\Models\{User, Post};
+      use Illuminate\Foundation\Testing\RefreshDatabase;
+
+      class PostTest extends TestCase
+      {
+          use RefreshDatabase;
+
+          public function test_stores_new_post_in_database()
+          {
+              $user = User::factory()->create();
+
+              $response = $this->actingAs($user)->post('/posts', [
+                  'title' => 'My First Post',
+                  'content' => 'Post content',
+              ]);
+
+              $response->assertRedirect('/posts');
+
+              $this->assertDatabaseCount('posts', 1);
+
+              $this->assertDatabaseHas('posts', [
+                  'title' => 'My First Post',
+                  'content' => 'Post content',
+                  'user_id' => $user->id,
+              ]);
+          }
+
+          public function test_deletes_post()
+          {
+              $post = Post::factory()->create();
+
+              $response = $this->actingAs($post->user)
+                  ->delete("/posts/{$post->id}");
+
+              $response->assertRedirect('/posts');
+
+              $this->assertDatabaseMissing('posts', [
+                  'id' => $post->id,
+              ]);
+          }
+      }
+
+  data_provider:
+    description: "Using data providers for parameterized tests"
+    code: |
+      <?php
+
+      namespace Tests\Unit;
+
+      use Tests\TestCase;
+      use Illuminate\Support\Facades\Validator;
+
+      class ValidationTest extends TestCase
+      {
+          /**
+           * @test
+           * @dataProvider emailProvider
+           */
+          public function validates_email_format(string $email, bool $shouldPass)
+          {
+              $validator = Validator::make(
+                  ['email' => $email],
+                  ['email' => 'required|email']
+              );
+
+              $this->assertEquals($shouldPass, $validator->passes());
+          }
+
+          public static function emailProvider(): array
+          {
+              return [
+                  'valid email' => ['user@example.com', true],
+                  'missing domain' => ['user@example', false],
+                  'no at symbol' => ['invalid.email', false],
+                  'with plus' => ['user+tag@example.com', true],
+              ];
+          }
+      }
+
+  setup_teardown:
+    description: "Using setUp and tearDown"
+    code: |
+      <?php
+
+      namespace Tests\Feature;
+
+      use Tests\TestCase;
+      use App\Models\User;
+      use Illuminate\Foundation\Testing\RefreshDatabase;
+
+      class UserManagementTest extends TestCase
+      {
+          use RefreshDatabase;
+
+          protected User $admin;
+          protected User $user;
+
+          protected function setUp(): void
+          {
+              parent::setUp();
+
+              $this->admin = User::factory()->admin()->create();
+              $this->user = User::factory()->create();
+          }
+
+          public function test_admin_can_view_users()
+          {
+              $response = $this->actingAs($this->admin)->get('/admin/users');
+
+              $response->assertOk();
+              $response->assertSee($this->user->name);
+          }
+
+          public function test_regular_user_cannot_view_admin_panel()
+          {
+              $response = $this->actingAs($this->user)->get('/admin/users');
+
+              $response->assertForbidden();
+          }
+      }
+
+# Skills for PHPUnit testing
+skills:
+  - name: "phpunit-test-generator"
+    description: "Generate PHPUnit tests for Laravel features"
+    prompt: |
+      When creating PHPUnit tests:
+      1. Extend Tests\TestCase class
+      2. Use RefreshDatabase trait for database tests
+      3. Name test methods with test_ prefix
+      4. Use $this->assert* for assertions
+      5. Use actingAs() for authenticated requests
+      6. Use factories for test data
+      7. Test both success and failure scenarios
+      8. Add setUp() for common test setup
+
+  - name: "phpunit-data-provider-generator"
+    description: "Create tests with data providers"
+    prompt: |
+      When creating data provider tests:
+      1. Add @dataProvider annotation
+      2. Create public static provider method
+      3. Return array of test cases
+      4. Use descriptive array keys
+      5. Test edge cases with different inputs
+
+# Common PHPUnit assertions
+assertions:
+  equality:
+    - "$this->assertEquals($expected, $actual)"
+    - "$this->assertSame($expected, $actual)"
+    - "$this->assertNotEquals($expected, $actual)"
+
+  boolean:
+    - "$this->assertTrue($condition)"
+    - "$this->assertFalse($condition)"
+    - "$this->assertNull($value)"
+    - "$this->assertNotNull($value)"
+
+  strings:
+    - "$this->assertStringContainsString($needle, $haystack)"
+    - "$this->assertStringStartsWith($prefix, $string)"
+    - "$this->assertStringEndsWith($suffix, $string)"
+
+  arrays:
+    - "$this->assertCount($expectedCount, $array)"
+    - "$this->assertEmpty($array)"
+    - "$this->assertNotEmpty($array)"
+    - "$this->assertArrayHasKey($key, $array)"
+    - "$this->assertContains($needle, $haystack)"
+
+  objects:
+    - "$this->assertInstanceOf($class, $object)"
+    - "$this->assertObjectHasAttribute($attr, $object)"
+
+  database:
+    - "$this->assertDatabaseHas($table, $data)"
+    - "$this->assertDatabaseMissing($table, $data)"
+    - "$this->assertDatabaseCount($table, $count)"
+    - "$this->assertSoftDeleted($model)"
+
+# Laravel-specific assertions
+laravel_assertions:
+  http:
+    - "$response->assertOk()"
+    - "$response->assertStatus($code)"
+    - "$response->assertRedirect($uri)"
+    - "$response->assertSee($text)"
+    - "$response->assertDontSee($text)"
+    - "$response->assertJson($data)"
+    - "$response->assertJsonStructure($structure)"
+
+  authentication:
+    - "$this->assertAuthenticated()"
+    - "$this->assertGuest()"
+    - "$this->assertAuthenticatedAs($user)"
+
+  validation:
+    - "$response->assertSessionHasErrors($keys)"
+    - "$response->assertSessionHasNoErrors()"
+    - "$response->assertValid($keys)"
+
+# Running PHPUnit tests
+commands:
+  run_all: "vendor/bin/phpunit"
+  run_file: "vendor/bin/phpunit tests/Feature/UserTest.php"
+  run_filter: "vendor/bin/phpunit --filter=test_user"
+  run_group: "vendor/bin/phpunit --group=feature"
+  coverage: "vendor/bin/phpunit --coverage-html coverage"
+  parallel: "php artisan test --parallel"
+
+# Configuration
+configuration:
+  phpunit_xml:
+    description: "Configure PHPUnit in phpunit.xml"
+    note: "Laravel includes phpunit.xml.dist by default"
+
+  test_case:
+    description: "Extend Tests\\TestCase for Laravel features"
+    note: "TestCase includes CreatesApplication trait"
+
+# Recommended practices
+best_practices:
+  - "Use RefreshDatabase for database tests"
+  - "Use factories instead of manual creation"
+  - "Test one thing per test method"
+  - "Use descriptive test names"
+  - "Add docblocks for context"
+  - "Group related tests in same class"
+  - "Mock external services"
+  - "Test edge cases and errors"

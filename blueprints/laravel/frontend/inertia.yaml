@@ -1,0 +1,271 @@
+name: inertia-frontend
+version: 1.0.0
+description: Inertia.js development guidelines for Laravel
+framework: inertia
+
+# Inertia.js core concepts
+concepts:
+  - "Server-side routing with client-side rendering"
+  - "No need for separate API endpoints"
+  - "Share Laravel's session and authentication"
+  - "SPA-like experience without API overhead"
+
+# Inertia best practices
+conventions:
+  pages:
+    - "Store pages in resources/js/Pages/"
+    - "Organize by feature/resource (Users/, Posts/)"
+    - "Use PascalCase for page components"
+    - "Pages receive props from controllers"
+
+  controllers:
+    - "Use Inertia::render() to return pages"
+    - "Pass data as second argument"
+    - "Share common data via HandleInertiaRequests middleware"
+    - "Use Inertia::share() for global data"
+
+  forms:
+    - "Use useForm hook for form handling"
+    - "Leverage automatic error handling"
+    - "Use remember() to preserve form state"
+    - "Handle form submission with post/put/delete"
+
+  navigation:
+    - "Use Link component for navigation"
+    - "Preserves scroll position automatically"
+    - "Use router.visit() for programmatic navigation"
+    - "Leverage preserveState for partial updates"
+
+# Code examples (Vue + Inertia)
+examples:
+  controller:
+    description: "Laravel controller returning Inertia page"
+    code: |
+      use Inertia\Inertia;
+
+      class UserController extends Controller
+      {
+          public function index()
+          {
+              return Inertia::render('Users/Index', [
+                  'users' => User::with('role')
+                      ->paginate(15)
+                      ->through(fn ($user) => [
+                          'id' => $user->id,
+                          'name' => $user->name,
+                          'email' => $user->email,
+                          'role' => $user->role->name,
+                      ]),
+              ]);
+          }
+
+          public function create()
+          {
+              return Inertia::render('Users/Create', [
+                  'roles' => Role::all(),
+              ]);
+          }
+      }
+
+  page_component:
+    description: "Inertia page component with props"
+    code: |
+      <script setup lang="ts">
+      import { Head, Link } from '@inertiajs/vue3'
+
+      interface User {
+        id: number
+        name: string
+        email: string
+        role: string
+      }
+
+      interface Props {
+        users: {
+          data: User[]
+          links: any[]
+        }
+      }
+
+      defineProps<Props>()
+      </script>
+
+      <template>
+        <Head title="Users" />
+
+        <div>
+          <h1>Users</h1>
+
+          <Link
+            href="/users/create"
+            class="btn btn-primary"
+          >
+            Create User
+          </Link>
+
+          <table>
+            <thead>
+              <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="user in users.data" :key="user.id">
+                <td>{{ user.name }}</td>
+                <td>{{ user.email }}</td>
+                <td>{{ user.role }}</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="pagination">
+            <Link
+              v-for="link in users.links"
+              :key="link.label"
+              :href="link.url"
+              :class="{ active: link.active }"
+              v-html="link.label"
+            />
+          </div>
+        </div>
+      </template>
+
+  form_handling:
+    description: "Form handling with useForm hook"
+    code: |
+      <script setup lang="ts">
+      import { useForm } from '@inertiajs/vue3'
+
+      interface Props {
+        roles: Array<{ id: number; name: string }>
+      }
+
+      defineProps<Props>()
+
+      const form = useForm({
+        name: '',
+        email: '',
+        password: '',
+        role_id: null,
+      })
+
+      function submit() {
+        form.post('/users', {
+          onSuccess: () => form.reset('password'),
+        })
+      }
+      </script>
+
+      <template>
+        <form @submit.prevent="submit">
+          <div>
+            <label>Name</label>
+            <input v-model="form.name" type="text" />
+            <span v-if="form.errors.name">{{ form.errors.name }}</span>
+          </div>
+
+          <div>
+            <label>Email</label>
+            <input v-model="form.email" type="email" />
+            <span v-if="form.errors.email">{{ form.errors.email }}</span>
+          </div>
+
+          <div>
+            <label>Password</label>
+            <input v-model="form.password" type="password" />
+            <span v-if="form.errors.password">{{ form.errors.password }}</span>
+          </div>
+
+          <div>
+            <label>Role</label>
+            <select v-model="form.role_id">
+              <option :value="null">Select a role</option>
+              <option
+                v-for="role in roles"
+                :key="role.id"
+                :value="role.id"
+              >
+                {{ role.name }}
+              </option>
+            </select>
+            <span v-if="form.errors.role_id">{{ form.errors.role_id }}</span>
+          </div>
+
+          <button type="submit" :disabled="form.processing">
+            Create User
+          </button>
+        </form>
+      </template>
+
+  shared_data:
+    description: "Sharing data globally via middleware"
+    code: |
+      // app/Http/Middleware/HandleInertiaRequests.php
+      public function share(Request $request): array
+      {
+          return array_merge(parent::share($request), [
+              'auth' => [
+                  'user' => $request->user() ? [
+                      'id' => $request->user()->id,
+                      'name' => $request->user()->name,
+                      'email' => $request->user()->email,
+                  ] : null,
+              ],
+              'flash' => [
+                  'message' => fn () => $request->session()->get('message'),
+              ],
+              'errors' => fn () => $request->session()->get('errors')
+                  ? $request->session()->get('errors')->getBag('default')->getMessages()
+                  : [],
+          ]);
+      }
+
+# Skills specific to Inertia development
+skills:
+  - name: "inertia-page-generator"
+    description: "Generate Inertia page components"
+    prompt: |
+      When creating Inertia pages:
+      1. Place in resources/js/Pages/
+      2. Import Head and Link from @inertiajs/vue3
+      3. Define Props interface for type safety
+      4. Use defineProps<Props>()
+      5. Add Head component with page title
+      6. Use Link for navigation, not <a> tags
+
+  - name: "inertia-form-generator"
+    description: "Create forms with Inertia's useForm"
+    prompt: |
+      When creating forms:
+      1. Import useForm from @inertiajs/vue3
+      2. Initialize form with default values
+      3. Use v-model to bind form fields
+      4. Display form.errors for validation
+      5. Disable submit button when form.processing
+      6. Use form.post/put/delete for submission
+      7. Handle onSuccess/onError callbacks
+
+# Inertia-specific conventions
+middleware:
+  - "Add HandleInertiaRequests to web middleware"
+  - "Share common data via share() method"
+  - "Use flash messages for one-time notifications"
+
+routing:
+  - "All routes return Inertia::render()"
+  - "Use traditional Laravel routes (no API routes needed)"
+  - "Leverage route model binding"
+  - "Use named routes for consistency"
+
+# Recommended packages
+recommended_packages:
+  - name: "@inertiajs/vue3"
+    description: "Inertia.js Vue 3 adapter"
+
+  - name: "inertia-laravel"
+    description: "Inertia.js Laravel adapter"
+
+  - name: "ziggy-js"
+    description: "Use Laravel routes in JavaScript"
